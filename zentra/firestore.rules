@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidBizId(bizId) {
+      return bizId.matches('^[a-zA-Z0-9_-]{3,64}$');
+    }
+
+    // Colección exclusiva de Zentra (Retail: inventario, POS, ventas, cierres)
+    match /retail_tiendas/{bizId} {
+      allow read, create, update: if isSignedIn() && isValidBizId(bizId);
+      allow delete: if false;
+
+      match /pedidos/{pedidoId} {
+        allow create: if request.resource.data.keys().hasAll(['items', 'total', 'createdAt'])
+          && request.resource.data.total is number
+          && request.resource.data.total >= 0;
+        allow read, update, delete: if isSignedIn();
+      }
+    }
+
+    // Colección exclusiva de tiendas públicas de Zentra (Retail)
+    match /retail_catalogos/{bizId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidBizId(bizId);
+
+      match /pedidos/{pedidoId} {
+        allow create: if request.resource.data.keys().hasAll(['items', 'total', 'createdAt'])
+          && request.resource.data.total is number
+          && request.resource.data.total >= 0;
+        allow read, update, delete: if isSignedIn();
+      }
+    }
+  }
+}
+

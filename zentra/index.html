@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="clarity">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Zentra • Punto de Venta, Pedidos y Métricas</title>
+  <meta name="description" content="Sistema operativo para comercio: punto de venta rápido (POS), toma de pedidos, inventario y dashboard gerencial.">
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..700,0..1,0&display=swap" rel="stylesheet">
+  
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+    <meta name="theme-color" content="#0F172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Zentra">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="stylesheet" href="css/zentra.css">
+</head>
+<body>
+
+  <!-- CABECERA DE ZENTRA RETAIL -->
+  <header class="retail-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="header-logo-badge" id="hdrLogoBadge" onclick="location.reload()" title="Recargar tienda" style="overflow:hidden; display:flex; align-items:center; justify-content:center; padding:2px; cursor:pointer;">
+          <img id="hdrLogoImg" src="img/icon.png" alt="Logo" style="width:100%; height:100%; object-fit:contain; border-radius:10px;" onerror="this.onerror=null; this.src='img/icon.png';">
+        </div>
+        <div class="header-titles">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="retail-app-badge" onclick="location.reload()" style="cursor:pointer;">Zentra</div>
+            <span id="syncBadgeStatus" onclick="sincronizarConNube()" title="Tocar para forzar sincronización con la nube" style="font-size:10px; font-weight:800; background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; padding:2px 8px; border-radius:8px; cursor:pointer; user-select:none; display:inline-flex; align-items:center; gap:3px; transition:all 0.2s;">Sincronizado 🟢</span>
+          </div>
+          <div class="retail-biz-name" id="hdrBizName" onclick="location.reload()" style="cursor:pointer;">Mi Comercio</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Ícono para Enviar / Compartir Catálogo -->
+        <button type="button" class="header-icon-btn btn-share" onclick="abrirModalCompartirTienda()" title="Enviar / Compartir Catálogo Online con Clientes">
+          <span class="material-symbols-outlined" style="font-size:20px;">share</span>
+        </button>
+
+        <!-- Ícono de Configuración de la Tienda (datos del negocio, cuentas de pago, temas) -->
+        <button type="button" class="header-icon-btn btn-settings" onclick="abrirModalConfiguracionTienda()" title="Configuración de la Tienda (Datos, Cuentas, Temas)">
+          <span class="material-symbols-outlined" style="font-size:20px;">settings</span>
+        </button>
+
+        <!-- Ícono Hub / Universo Zentra -->
+        <a href="index.html" class="header-icon-btn" title="Volver al Portal Universo Zentra">
+          <span class="material-symbols-outlined" style="font-size:20px;">apps</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SELECTOR DE VISTAS PRINCIPALES: MOSTRADOR POS VS DASHBOARD VS PEDIDOS -->
+  <div class="view-switcher-bar">
+    <button class="switcher-btn active" id="btnSwitchPos" onclick="cambiarVistaRetail('pos')">
+      <span class="material-symbols-outlined" style="font-size:17px;">point_of_sale</span>
+      <span>Terminal POS (Mostrador)</span>
+    </button>
+    <button class="switcher-btn" id="btnSwitchDashboard" onclick="cambiarVistaRetail('dashboard')">
+      <span class="material-symbols-outlined" style="font-size:17px;">dashboard</span>
+      <span>Dashboard (Métricas)</span>
+    </button>
+    <button class="switcher-btn" id="btnSwitchInventario" onclick="cambiarVistaRetail('inventario')">
+      <span class="material-symbols-outlined" style="font-size:17px;">inventory_2</span>
+      <span>Inventario & Catálogo</span>
+    </button>
+    <button class="switcher-btn" id="btnSwitchPedidos" onclick="cambiarVistaRetail('pedidos')">
+      <span class="material-symbols-outlined" style="font-size:17px;">local_shipping</span>
+      <span>Pedidos Online <span id="badgePedidosNuevos" style="display:none; background:var(--alert); color:#fff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; margin-left:4px;">0</span></span>
+    </button>
+    <button class="switcher-btn" id="btnSwitchCierres" onclick="cambiarVistaRetail('cierres')">
+      <span class="material-symbols-outlined" style="font-size:17px;">receipt_long</span>
+      <span>Cierres de Caja</span>
+    </button>
+  </div>
+
+  <main class="retail-container">
+
+    <!-- ==========================================
+         VISTA 1: TERMINAL MOSTRADOR RÁPIDO (POS)
+         ========================================== -->
+    <section id="secPos">
+      <!-- Métricas de mostrador -->
+      <div class="pos-metrics-bar">
+        <div class="pos-metric-box">
+          <div style="font-size:9.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Ventas de Hoy</div>
+          <div style="font-size:17px; font-weight:800; color:var(--primary); margin-top:2px;" id="posVentasHoyVal">$0 COP</div>
+        </div>
+        <div class="pos-metric-box" onclick="abrirModalCotizaciones()" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:9.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Cotizaciones</div>
+            <div style="font-size:13px; font-weight:800; color:var(--accent); margin-top:2px;" id="posCotizacionesVal">0 Activas ➔</div>
+          </div>
+          <div style="font-size:20px;">📋</div>
+        </div>
+      </div>
+
+      <!-- Buscador rápido en vivo -->
+      <div class="pos-search-box">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input type="text" id="posBuscadorInp" oninput="filtrarPosGrid()" placeholder="Buscar producto por nombre o código de barras...">
+      </div>
+
+      <!-- Chips de categorías deslizables -->
+      <div class="pos-category-chips" id="posCategoryChips">
+        <!-- Inyectado por JS -->
+      </div>
+
+      <!-- Cuadrícula táctil de productos POS -->
+      <div class="pos-grid" id="posGridContainer">
+        <!-- Inyectado por JS -->
+      </div>
+
+      <!-- BARRA FLOTANTE DE CARRITO (SIEMPRE VISIBLE EN POS) -->
+      <div class="pos-floating-cart-bar" id="posFloatingCartBar">
+        <div class="floating-cart-inner">
+          <div class="floating-cart-info" onclick="abrirModalCarrito()">
+            <div class="floating-cart-icon-box">🛒</div>
+            <div>
+              <div style="font-size:11px; color:var(--text-muted); font-weight:600;"><span id="posCartUnits">0</span> ítems en orden</div>
+              <div style="font-size:15px; font-weight:800; color:var(--text);" id="posCartAmount">$0 COP</div>
+            </div>
+          </div>
+          <button type="button" class="btn-floating-checkout" onclick="abrirModalCarrito()">
+            <span>COBRAR / COTIZAR ➔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 2: DASHBOARD (MÉTRICAS & TOMAR PEDIDO)
+         ========================================== -->
+    <section id="secDashboard" style="display:none;">
+      <!-- Hero Balance Card -->
+      <div class="hero-balance-card">
+        <div class="hero-balance-header">
+          <span style="font-size:10.5px; font-weight:800; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Saldo Disponible en Caja</span>
+          <span style="font-size:10px; background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:12px; font-weight:800;">En vivo 🟢</span>
+        </div>
+        <div class="hero-balance-amount" id="dashSaldoDisplay">$0 COP</div>
+
+        <!-- Botones rápidos de dinero -->
+        <div class="hero-btn-row">
+          <button type="button" class="btn-cash-action ingreso" onclick="abrirModalIngresoRapido()">
+            <span>➕</span> Registrar Ingreso
+          </button>
+          <button type="button" class="btn-cash-action gasto" onclick="abrirModalGastoRapido()">
+            <span>➖</span> Registrar Gasto
+          </button>
+        </div>
+
+        <button type="button" class="btn-main-order" onclick="ejecutarTomarPedido()">
+          <span class="material-symbols-outlined" style="font-size:18px;">bolt</span>
+          <span>⚡ TOMAR PEDIDO / COTIZAR</span>
+        </button>
+      </div>
+
+      <!-- Banner Catálogo Online para Clientes -->
+      <div class="share-catalog-banner">
+        <div class="share-banner-top">
+          <div class="share-banner-icon">🛍️</div>
+          <div>
+            <div style="font-weight:800; font-size:14px; color:var(--text);">Tu Catálogo de Ventas Online</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Comparte este enlace para que tus clientes hagan pedidos por WhatsApp en segundos.</div>
+          </div>
+        </div>
+        <div class="share-banner-actions">
+          <button type="button" class="btn-share-action" onclick="copiarEnlaceTiendaPublica()">
+            <span class="material-symbols-outlined" style="font-size:15px;">content_copy</span>
+            <span>Copiar Enlace</span>
+          </button>
+          <button type="button" class="btn-share-action whatsapp" onclick="compartirTiendaWhatsApp()">
+            <span style="font-size:15px;">📲</span>
+            <span>Compartir por WhatsApp</span>
+          </button>
+          <button type="button" class="btn-share-action" onclick="abrirTiendaPublicaPestana()">
+            <span class="material-symbols-outlined" style="font-size:15px;">open_in_new</span>
+            <span>Ver como Cliente</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de Accesos Directos -->
+      <div class="dashboard-shortcuts-grid">
+        <div class="shortcut-card" onclick="cambiarVistaRetail('pos')">
+          <div class="shortcut-icon">🛒</div>
+          <div>
+            <div class="shortcut-title">Vender (POS)</div>
+            <div class="shortcut-sub">Mostrador rápido</div>
+          </div>
+        </div>
+
+        <div class="shortcut-card" onclick="cambiarVistaRetail('pedidos')">
+          <div class="shortcut-icon">📦</div>
+          <div>
+            <div class="shortcut-title">Pedidos Online</div>
+            <div class="shortcut-sub" id="dashOrdersSub">Domicilios web</div>
+          </div>
+        </div>
+
+        <div class="shortcut-card" onclick="abrirModalCotizaciones()">
+          <div class="shortcut-icon">📋</div>
+          <div>
+            <div class="shortcut-title">Cotizaciones</div>
+            <div class="shortcut-sub" id="dashQuotesSub">Presupuestos</div>
+          </div>
+        </div>
+
+        <div class="shortcut-card" onclick="cambiarVistaRetail('inventario')">
+          <div class="shortcut-icon">🏷️</div>
+          <div>
+            <div class="shortcut-title">Catálogo & Stock</div>
+            <div class="shortcut-sub">Precios y fotos</div>
+          </div>
+        </div>
+
+        <div class="shortcut-card" onclick="abrirModalClientes()">
+          <div class="shortcut-icon">👥</div>
+          <div>
+            <div class="shortcut-title">Clientes</div>
+            <div class="shortcut-sub">Directorio WhatsApp</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertas Prioritarias -->
+      <div class="alerts-card">
+        <div class="alerts-title">Alertas Prioritarias de Inventario</div>
+        <div id="dashAlertsContainer">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Actividad y Ventas Recientes -->
+      <div class="recent-activity-card">
+        <div class="alerts-title">Ventas Recientes del Día</div>
+        <div id="dashRecentActivityContainer">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 3: INVENTARIO Y CATÁLOGO FÍSICO
+         ========================================== -->
+    <section id="secInventario" style="display:none;">
+      <div style="background:var(--card-bg); border:1.5px solid var(--surface-border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-weight:800; font-size:16px;">Control de Catálogo, Precios y Stock</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Toca el nombre o la foto de cualquier producto para editarlo</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" onclick="abrirModalCompartirTienda()" class="btn-share-action" style="background:var(--primary-soft); color:var(--primary); border-color:var(--primary-container);">
+              <span class="material-symbols-outlined" style="font-size:16px;">share</span>
+              <span>Compartir Catálogo</span>
+            </button>
+            <button type="button" onclick="abrirModalNuevoProducto()" class="btn-main-order" style="width:auto; padding:8px 16px; font-size:12.5px;">
+              + Nuevo Producto
+            </button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="border-bottom:1.5px solid var(--surface-border); text-align:left; color:var(--text-muted); font-size:11px; text-transform:uppercase;">
+                <th style="padding:10px;">Producto (Toca para editar)</th>
+                <th style="padding:10px;">Categoría</th>
+                <th style="padding:10px;">Costo</th>
+                <th style="padding:10px;">Venta</th>
+                <th style="padding:10px;">Stock</th>
+                <th style="padding:10px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaInventarioBody">
+              <!-- Inyectado -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 4: PEDIDOS ONLINE & DOMICILIOS
+         ========================================== -->
+    <section id="secPedidos" style="display:none;">
+      <!-- Métricas rápidas de pedidos -->
+      <div class="orders-stat-grid">
+        <div class="orders-stat-card">
+          <div style="font-size:10px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Total Pedidos</div>
+          <div class="orders-stat-val" id="statOrdersTotal">0</div>
+        </div>
+        <div class="orders-stat-card">
+          <div style="font-size:10px; color:#D97706; font-weight:700; text-transform:uppercase;">🟡 Pendientes Pago</div>
+          <div class="orders-stat-val" style="color:#D97706;" id="statOrdersPendientes">0</div>
+        </div>
+        <div class="orders-stat-card">
+          <div style="font-size:10px; color:var(--primary); font-weight:700; text-transform:uppercase;">🟢 Pagados / En Prep.</div>
+          <div class="orders-stat-val" style="color:var(--primary);" id="statOrdersPagados">0</div>
+        </div>
+        <div class="orders-stat-card">
+          <div style="font-size:10px; color:#2563EB; font-weight:700; text-transform:uppercase;">🛵 En Camino</div>
+          <div class="orders-stat-val" style="color:#2563EB;" id="statOrdersEnCamino">0</div>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros y Compartir -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div class="orders-filter-bar" id="ordersFilterChips">
+          <button type="button" class="order-filter-chip active" onclick="filtrarPedidosOnline('todos', this)">Todos (<span id="countFilTodos">0</span>)</button>
+          <button type="button" class="order-filter-chip" onclick="filtrarPedidosOnline('pendientes', this)">🟡 Pendientes Pago (<span id="countFilPend">0</span>)</button>
+          <button type="button" class="order-filter-chip" onclick="filtrarPedidosOnline('pagados', this)">🟢 Pagados (<span id="countFilPag">0</span>)</button>
+          <button type="button" class="order-filter-chip" onclick="filtrarPedidosOnline('en_camino', this)">🛵 Con Mensajero (<span id="countFilCamino">0</span>)</button>
+          <button type="button" class="order-filter-chip" onclick="filtrarPedidosOnline('entregados', this)">✅ Entregados (<span id="countFilEntregados">0</span>)</button>
+        </div>
+
+        <button type="button" class="btn-share-action" onclick="abrirModalCompartirTienda()" style="background:var(--primary); color:#fff; border:none; padding:8px 14px; border-radius:10px;">
+          <span class="material-symbols-outlined" style="font-size:16px;">share</span>
+          <span>Compartir Catálogo</span>
+        </button>
+      </div>
+
+      <!-- Contenedor de Pedidos -->
+      <div id="listaPedidosOnlineContainer">
+        <!-- Inyectado por JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 4: CIERRES DE CAJA DIARIOS
+         ========================================== -->
+    <section id="secCierres" style="display:none;">
+      <div style="background:var(--card-bg); border:1.5px solid var(--surface-border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <div>
+            <div style="font-weight:800; font-size:16px;">Arqueo y Cierres de Caja</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Auditoría de ventas por fecha y turno</div>
+          </div>
+          <button type="button" onclick="hacerCierreDeCaja()" class="btn-main-order" style="width:auto; padding:9px 16px; font-size:12.5px;">
+            🔒 Cerrar Caja del Día
+          </button>
+        </div>
+
+        <div id="listaCierresCaja">
+          <!-- Inyectado -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       MODAL 1: CARRITO / COBRO / COTIZAR (POS)
+       ========================================== -->
+  <div class="modal-overlay" id="modalCarritoPOS">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🛒 Orden de Mostrador</div>
+        <button type="button" class="modal-close" onclick="cerrarModalCarrito()">✕</button>
+      </div>
+
+      <div class="cart-items-container" id="listaCarritoItemsModal">
+        <!-- Inyectado -->
+      </div>
+
+      <div style="background:var(--surface-subtle); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:900;">
+          <span>TOTAL A PAGAR:</span>
+          <span style="color:var(--primary);" id="lblTotalCarritoModal">$0 COP</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Medio de Pago</label>
+        <select id="posMedioPagoSel" onchange="calcularVueltasModal()">
+          <option value="Efectivo">💵 Efectivo</option>
+          <option value="Nequi">🟣 Nequi</option>
+          <option value="Daviplata">🟡 Daviplata</option>
+          <option value="Tarjeta">💳 Datáfono / Tarjeta</option>
+          <option value="Bre-Be">🟢 Bre-Be</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="grpEfectivoRecibido">
+        <label>Dinero Recibido (COP)</label>
+        <input type="number" id="inpEfectivoRecibido" placeholder="0" oninput="calcularVueltasModal()">
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800; margin-top:6px; color:var(--primary);">
+          <span>Cambio / Vueltas:</span>
+          <span id="lblVueltasModal">$0 COP</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nombre del Cliente (Opcional)</label>
+        <input type="text" id="posClienteInp" placeholder="Cliente de mostrador">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" onclick="guardarComoCotizacion()" style="background:var(--surface-subtle); color:var(--text); border:1.5px solid var(--surface-border); padding:12px; border-radius:12px; font-weight:800; font-size:12.5px; cursor:pointer;">
+          📋 Guardar Cotización
+        </button>
+
+        <button type="button" onclick="finalizarCobroPOS()" class="btn-submit-modal" style="margin-top:0;">
+          <span>✓ Cobrar Venta</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 2: NUEVO / EDITAR PRODUCTO
+       ========================================== -->
+  <div class="modal-overlay" id="modalProductoRetail">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="lblModalProdTitle">+ Nuevo Producto</div>
+        <button type="button" class="modal-close" onclick="cerrarModalNuevoProducto()">✕</button>
+      </div>
+
+      <form id="formProductoRetail" onsubmit="event.preventDefault(); guardarProducto();">
+        <input type="hidden" id="prodIdHidden">
+
+        <!-- Hasta 3 Fotos / Imágenes del Producto -->
+        <div class="form-group">
+          <label style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Fotos del Producto (Hasta 3 imágenes)</span>
+            <span style="font-size:10.5px; color:var(--text-muted); font-weight:normal;">1 principal, 2 opcionales</span>
+          </label>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:6px;">
+            <!-- Slot 1 -->
+            <div style="border:1.5px dashed var(--surface-border); border-radius:12px; padding:8px; text-align:center; background:var(--surface-subtle);">
+              <div style="font-size:10px; font-weight:800; color:var(--primary); margin-bottom:4px; text-transform:uppercase;">1. Portada *</div>
+              <div id="slotPreview0" style="width:100%; height:68px; border-radius:8px; background:var(--card-bg); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:24px; margin-bottom:6px; border:1px solid var(--surface-border);">
+                🛍️
+              </div>
+              <label style="display:block; background:var(--card-bg); border:1px solid var(--surface-border); border-radius:8px; padding:5px 4px; font-size:10.5px; font-weight:700; cursor:pointer; color:var(--text);">
+                <span>📷 Subir</span>
+                <input type="file" accept="image/*" style="display:none;" onchange="procesarFotoSlot(0, this)">
+              </label>
+              <button type="button" id="btnQuitarSlot0" onclick="quitarFotoSlot(0)" style="display:none; margin-top:3px; background:none; border:none; color:var(--alert); font-size:10px; font-weight:700; cursor:pointer;">✕ Quitar</button>
+            </div>
+
+            <!-- Slot 2 -->
+            <div style="border:1.5px dashed var(--surface-border); border-radius:12px; padding:8px; text-align:center; background:var(--surface-subtle);">
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">2. Detalle</div>
+              <div id="slotPreview1" style="width:100%; height:68px; border-radius:8px; background:var(--card-bg); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:22px; margin-bottom:6px; border:1px solid var(--surface-border);">
+                ➕
+              </div>
+              <label style="display:block; background:var(--card-bg); border:1px solid var(--surface-border); border-radius:8px; padding:5px 4px; font-size:10.5px; font-weight:700; cursor:pointer; color:var(--text);">
+                <span>📷 Subir</span>
+                <input type="file" accept="image/*" style="display:none;" onchange="procesarFotoSlot(1, this)">
+              </label>
+              <button type="button" id="btnQuitarSlot1" onclick="quitarFotoSlot(1)" style="display:none; margin-top:3px; background:none; border:none; color:var(--alert); font-size:10px; font-weight:700; cursor:pointer;">✕ Quitar</button>
+            </div>
+
+            <!-- Slot 3 -->
+            <div style="border:1.5px dashed var(--surface-border); border-radius:12px; padding:8px; text-align:center; background:var(--surface-subtle);">
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">3. INVIMA/Info</div>
+              <div id="slotPreview2" style="width:100%; height:68px; border-radius:8px; background:var(--card-bg); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:22px; margin-bottom:6px; border:1px solid var(--surface-border);">
+                ➕
+              </div>
+              <label style="display:block; background:var(--card-bg); border:1px solid var(--surface-border); border-radius:8px; padding:5px 4px; font-size:10.5px; font-weight:700; cursor:pointer; color:var(--text);">
+                <span>📷 Subir</span>
+                <input type="file" accept="image/*" style="display:none;" onchange="procesarFotoSlot(2, this)">
+              </label>
+              <button type="button" id="btnQuitarSlot2" onclick="quitarFotoSlot(2)" style="display:none; margin-top:3px; background:none; border:none; color:var(--alert); font-size:10px; font-weight:700; cursor:pointer;">✕ Quitar</button>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <input type="url" id="prodImgUrlInp" placeholder="O pega enlace URL de la foto principal (https://...)" oninput="actualizarPreviewFotoPrincipalUrl(this.value)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nombre del Producto *</label>
+          <input type="text" id="prodNombreInp" placeholder="Ej: Granola Artesanal 500g, Café Especial" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Categoría</label>
+            <input type="text" id="prodCatInp" placeholder="Ej: Abarrotes, Saludables, Bebidas" list="catSugeridas">
+            <datalist id="catSugeridas">
+              <option value="Abarrotes">
+              <option value="Saludables & Dietarios">
+              <option value="Bebidas">
+              <option value="Lácteos">
+              <option value="Snacks & Dulces">
+              <option value="Aseo & Limpieza">
+              <option value="Licores">
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label>Código de Barras</label>
+            <input type="text" id="prodCodigoInp" placeholder="Opcional">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Costo de Compra (COP)</label>
+            <input type="number" id="prodCostoInp" placeholder="3800" min="0">
+          </div>
+
+          <div class="form-group">
+            <label>Precio de Venta (COP) *</label>
+            <input type="number" id="prodPrecioInp" placeholder="4800" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Stock Físico (Unidades) *</label>
+          <input type="number" id="prodStockInp" placeholder="24" min="0" required>
+        </div>
+
+        <!-- Información Dietaria & Registro INVIMA -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>🌿 Info Dietaria / Nutricional</label>
+            <input type="text" id="prodDietaryInp" placeholder="Ej: Sin gluten, 0% azúcar, Vegano">
+          </div>
+
+          <div class="form-group">
+            <label>🛡️ Registro Sanitario INVIMA</label>
+            <input type="text" id="prodInvimaInp" placeholder="Ej: RSA-0012345-2023">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Descripción para catálogo en línea (Opcional)</label>
+          <input type="text" id="prodDescInp" placeholder="Ej: Producto seleccionado de primera calidad con registro y tabla nutricional">
+        </div>
+
+        <button type="submit" class="btn-submit-modal">
+          <span>Guardar Producto</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: FICHA Y CARACTERÍSTICAS DEL PRODUCTO
+       ========================================== -->
+  <div class="modal-overlay" id="modalDetalleProducto">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title" style="display:flex; align-items:center; gap:6px;">
+          <span class="material-symbols-outlined" style="color:var(--primary); font-size:20px;">info</span>
+          <span>Características del Producto</span>
+        </div>
+        <button type="button" class="modal-close" onclick="cerrarModalDetalleProducto()">✕</button>
+      </div>
+
+      <div style="text-align:center; margin-bottom:14px;">
+        <!-- Visor principal de fotos -->
+        <div id="detProdImgContainer" style="width:160px; height:160px; border-radius:18px; background:var(--surface-subtle); border:1.5px solid var(--surface-border); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:var(--shadow-sm);">
+          🛍️
+        </div>
+        <!-- Miniaturas interactivas (cuando hay 2 o 3 fotos) -->
+        <div id="detProdThumbsRow" style="display:none; justify-content:center; gap:8px; margin-bottom:12px;"></div>
+
+        <div id="detProdNombre" style="font-size:18px; font-weight:800; color:var(--text); line-height:1.25; margin-bottom:6px;"></div>
+        <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+          <span id="detProdCat" style="background:var(--surface-subtle); border:1px solid var(--surface-border); color:var(--text-muted); font-size:11px; font-weight:700; padding:3px 9px; border-radius:10px;"></span>
+          <span id="detProdCodigo" style="background:var(--surface-subtle); border:1px solid var(--surface-border); color:var(--text-muted); font-size:11px; font-weight:600; padding:3px 9px; border-radius:10px;"></span>
+          <span id="detProdStockBadge"></span>
+        </div>
+
+        <!-- Badges de INVIMA e Info Dietaria -->
+        <div id="detProdInvimaBox" style="display:none; margin-top:6px;"></div>
+        <div id="detProdDietaryBox" style="display:none; margin-top:6px; text-align:left;"></div>
+      </div>
+
+      <!-- Precios y Rentabilidad -->
+      <div style="background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:14px; padding:12px; margin-bottom:14px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;">
+          <div>
+            <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Precio de Venta</div>
+            <div id="detProdPrecio" style="font-size:18px; font-weight:800; color:var(--primary); margin-top:2px;"></div>
+          </div>
+          <div>
+            <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Costo de Compra</div>
+            <div id="detProdCosto" style="font-size:15px; font-weight:700; color:var(--text-muted); margin-top:2px;"></div>
+          </div>
+        </div>
+        <div id="detProdGanancia" style="font-size:11.5px; font-weight:700; color:var(--success); border-top:1px dashed var(--surface-border); padding-top:6px;"></div>
+      </div>
+
+      <!-- Características & Descripción -->
+      <div style="margin-bottom:16px;">
+        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px; letter-spacing:0.04em;">Descripción / Características</div>
+        <div id="detProdDesc" style="font-size:12.5px; color:var(--text); line-height:1.45; background:var(--card-bg); border:1px solid var(--surface-border); border-radius:12px; padding:10px;"></div>
+      </div>
+
+      <!-- Botones de Acción -->
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" onclick="compartirProductoDesdeDetalle()" style="width:100%; background:#25D366; color:#FFFFFF; border:none; padding:12px; border-radius:12px; font-weight:800; font-size:13.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:var(--shadow-sm);">
+          <span style="font-size:17px;">📲</span>
+          <span>Compartir este Producto con Cliente</span>
+        </button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" onclick="abrirEdicionDesdeDetalle()" style="background:var(--primary); color:#FFFFFF; border:none; padding:11px; border-radius:12px; font-weight:800; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <span class="material-symbols-outlined" style="font-size:17px;">edit</span>
+            <span>Editar</span>
+          </button>
+          <button type="button" onclick="agregarAlCarritoDesdeDetalle()" id="btnDetalleAgregarPOS" style="background:var(--surface-subtle); color:var(--text); border:1px solid var(--surface-border); padding:11px; border-radius:12px; font-weight:700; font-size:12.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <span class="material-symbols-outlined" style="font-size:17px;">add_shopping_cart</span>
+            <span>+ Venta POS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: COMPARTIR UN SOLO PRODUCTO CON CLIENTE (DEEP LINK)
+       ========================================== -->
+  <div class="modal-overlay" id="modalCompartirProducto">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title" style="display:flex; align-items:center; gap:6px;">
+          <span>📲</span>
+          <span>Enviar Producto a Cliente</span>
+        </div>
+        <button type="button" class="modal-close" onclick="cerrarModalCompartirProducto()">✕</button>
+      </div>
+      <div style="padding:10px 0;">
+        <div id="compProdCardPreview" style="background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:14px; padding:12px; margin-bottom:14px; display:flex; gap:12px; align-items:center;">
+          <!-- Preview dinámico -->
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); line-height:1.45; margin-bottom:12px;">
+          Tu cliente abrirá directamente la ficha con sus fotos, precio, información dietaria y registro INVIMA, con un botón para <b>hacer el pedido de inmediato</b>:
+        </p>
+        <div style="background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:12px; padding:10px; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <input type="text" id="inpEnlaceProductoDirecto" readonly style="flex:1; background:transparent; border:none; font-size:12px; color:var(--text); font-weight:600; outline:none;">
+          <button type="button" onclick="copiarEnlaceProductoDirecto()" style="background:var(--primary); color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:11.5px; font-weight:700; cursor:pointer;">
+            Copiar
+          </button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button type="button" onclick="enviarProductoPorWhatsApp()" style="background:#25D366; color:#fff; border:none; border-radius:12px; padding:12px; font-weight:700; font-size:12.5px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+            <span style="font-size:16px;">📲</span> WhatsApp
+          </button>
+          <button type="button" onclick="abrirProductoPestana()" style="background:var(--surface-subtle); color:var(--text); border:1px solid var(--surface-border); border-radius:12px; padding:12px; font-weight:700; font-size:12.5px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+            <span style="font-size:16px;">🌐</span> Ver Ficha
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: CONFIGURACIÓN DE LA TIENDA RETAIL
+       ========================================== -->
+  <div class="modal-overlay" id="modalConfiguracionTienda">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <div class="modal-title" style="display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-outlined" style="color:var(--primary); font-size:22px;">settings</span>
+          <span>Configuración de la Tienda</span>
+        </div>
+        <button type="button" class="modal-close" onclick="cerrarModalConfiguracionTienda()">✕</button>
+      </div>
+
+      <div class="cfg-tabs-bar">
+        <button type="button" class="cfg-tab-btn active" id="tabCfgBiz" onclick="cambiarCfgTab('biz')">
+          <span class="material-symbols-outlined" style="font-size:16px;">storefront</span>
+          <span>Negocio</span>
+        </button>
+        <button type="button" class="cfg-tab-btn" id="tabCfgPagos" onclick="cambiarCfgTab('pagos')">
+          <span class="material-symbols-outlined" style="font-size:16px;">payments</span>
+          <span>Cuentas</span>
+        </button>
+        <button type="button" class="cfg-tab-btn" id="tabCfgTemas" onclick="cambiarCfgTab('temas')">
+          <span class="material-symbols-outlined" style="font-size:16px;">palette</span>
+          <span>Temas</span>
+        </button>
+        <button type="button" class="cfg-tab-btn" id="tabCfgSeguridad" onclick="cambiarCfgTab('seguridad')">
+          <span class="material-symbols-outlined" style="font-size:16px;">shield</span>
+          <span>Seguridad</span>
+        </button>
+      </div>
+
+      <form id="formConfiguracionTienda" onsubmit="event.preventDefault(); guardarConfiguracionTienda();">
+        <!-- 1. INFORMACIÓN DEL NEGOCIO -->
+        <div id="cfgSecBiz" class="cfg-section active">
+          <div class="form-group">
+            <label>Nombre del Negocio / Marca *</label>
+            <input type="text" id="cfgBizNameInp" placeholder="Ej: Tienda Don Pedro" required>
+          </div>
+          <div class="form-group">
+            <label>Propietario(a) / Administrador(a)</label>
+            <input type="text" id="cfgBizOwnerInp" placeholder="Tu nombre">
+          </div>
+          <div class="form-group">
+            <label>Teléfono WhatsApp de Pedidos *</label>
+            <input type="tel" id="cfgBizPhoneInp" placeholder="Ej: 312 456 7890">
+            <div style="font-size:10.5px; color:var(--text-muted); margin-top:3px;">Número donde recibirás los pedidos enviados desde el catálogo web.</div>
+          </div>
+          <div class="form-group">
+            <label>Dirección / Ubicación Física</label>
+            <input type="text" id="cfgBizAddressInp" placeholder="Ej: Calle 45 # 12-34, Barrio El Poblado">
+          </div>
+        </div>
+
+        <!-- 2. CUENTAS DE PAGO -->
+        <div id="cfgSecPagos" class="cfg-section">
+          <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:12px; line-height:1.4;">
+            Cuentas visibles para tus clientes al momento de transferir y enviar el soporte de pago:
+          </div>
+          <div class="form-group">
+            <label>🟣 Nequi (Número de celular)</label>
+            <input type="text" id="cfgBizNequiInp" placeholder="Ej: 312 456 7890">
+          </div>
+          <div class="form-group">
+            <label>🟡 Daviplata (Número de celular)</label>
+            <input type="text" id="cfgBizDaviplataInp" placeholder="Ej: 310 987 6543">
+          </div>
+          <div class="form-group">
+            <label>🔵 Bancolombia (Cuenta o Ahorros a la Mano)</label>
+            <input type="text" id="cfgBizBancolombiaInp" placeholder="Ej: Ahorros 123-456789-01">
+          </div>
+          <div class="form-group">
+            <label>🟢 Bre-B / Llave Transfiya / Otros</label>
+            <input type="text" id="cfgBizBreBInp" placeholder="Ej: Llave Bre-B o Transfiya">
+          </div>
+          <button type="button" onclick="abrirModalStickerPagos()" style="width:100%; margin-top:6px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--primary); background:var(--primary-soft, #ECFDF5); color:var(--primary); font-weight:800; font-size:12.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <span class="material-symbols-outlined" style="font-size:18px;">style</span>
+            <span>✨ Enviar Medios de Pago (Sticker Pro)</span>
+          </button>
+        </div>
+
+        <!-- 3. TEMAS Y APARIENCIA -->
+        <div id="cfgSecTemas" class="cfg-section">
+          <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:12px;">
+            Elige la apariencia visual para tu terminal de ventas:
+          </div>
+          <div class="theme-selector-grid">
+            <div class="theme-card-option" id="cfg-opt-clarity" onclick="seleccionarTemaEnConfiguracion('clarity')">
+              <div>
+                <div style="font-weight:800; font-size:13px;">Zentra Clarity</div>
+                <div style="font-size:10.5px; color:var(--text-muted);">Fintech Core</div>
+              </div>
+              <div class="theme-color-dots">
+                <div class="color-dot" style="background:#006C46;"></div>
+                <div class="color-dot" style="background:#00D68F;"></div>
+              </div>
+            </div>
+            <div class="theme-card-option" id="cfg-opt-esmeralda" onclick="seleccionarTemaEnConfiguracion('esmeralda')">
+              <div>
+                <div style="font-weight:800; font-size:13px;">Esmeralda & Menta</div>
+                <div style="font-size:10.5px; color:var(--text-muted);">Comercial Mostrador</div>
+              </div>
+              <div class="theme-color-dots">
+                <div class="color-dot" style="background:#2C7A7B;"></div>
+                <div class="color-dot" style="background:#38A169;"></div>
+              </div>
+            </div>
+            <div class="theme-card-option" id="cfg-opt-oceano" onclick="seleccionarTemaEnConfiguracion('oceano')">
+              <div>
+                <div style="font-weight:800; font-size:13px;">Océano & Azul</div>
+                <div style="font-size:10.5px; color:var(--text-muted);">Ejecutivo Contraste</div>
+              </div>
+              <div class="theme-color-dots">
+                <div class="color-dot" style="background:#1D4ED8;"></div>
+                <div class="color-dot" style="background:#38BDF8;"></div>
+              </div>
+            </div>
+            <div class="theme-card-option" id="cfg-opt-midnight" onclick="seleccionarTemaEnConfiguracion('midnight')">
+              <div>
+                <div style="font-weight:800; font-size:13px;">Midnight (Oscuro)</div>
+                <div style="font-size:10.5px; color:var(--text-muted);">Descanso visual</div>
+              </div>
+              <div class="theme-color-dots">
+                <div class="color-dot" style="background:#0B1C30;"></div>
+                <div class="color-dot" style="background:#00D68F;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. SEGURIDAD, BACKUP Y CÓDIGO DE TIENDA -->
+        <div id="cfgSecSeguridad" class="cfg-section">
+          <div style="background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+            <div style="font-size:10.5px; font-weight:800; color:var(--text-muted);">CÓDIGO DE TU TIENDA (MULTI-DISPOSITIVO)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
+              <code id="lblCodigoTiendaActual" style="font-size:12px; font-weight:800; color:var(--text); word-break:break-all;">—</code>
+              <button type="button" onclick="copiarEnlaceAccesoTienda()" style="background:#FFFFFF; border:1px solid var(--surface-border); border-radius:8px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;">📋 Copiar enlace</button>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:11.5px; font-weight:800; color:var(--text);">💾 Copias de Seguridad</span>
+            <span id="lblUltimoBackupBadge" style="font-size:10.5px; font-weight:700; color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:10px;">Sin respaldo</span>
+          </div>
+          <input type="file" id="inpBackupFile" accept=".json,application/json" style="display:none;" onchange="seleccionarArchivoBackup(event)">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <button type="button" onclick="descargarBackupRetail()" style="padding:9px; border-radius:10px; border:1px solid var(--surface-border); background:#FFFFFF; font-size:11.5px; font-weight:700; cursor:pointer;">⬇️ Descargar .json</button>
+            <button type="button" onclick="document.getElementById('inpBackupFile').click()" style="padding:9px; border-radius:10px; border:1px solid var(--surface-border); background:#FFFFFF; font-size:11.5px; font-weight:700; cursor:pointer;">📂 Restaurar .json</button>
+          </div>
+          <button type="button" id="btnDeshacerRestauracion" onclick="deshacerUltimaRestauracion()" style="display:none; width:100%; margin-bottom:10px; padding:8px; border-radius:10px; border:1px solid #F59E0B; background:#FFFBEB; color:#B45309; font-size:11.5px; font-weight:700; cursor:pointer;">↩️ Deshacer Última Restauración</button>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px;">
+            <span style="font-size:11.5px; font-weight:800; color:var(--text);">🔐 Acceso con PIN</span>
+            <span id="lblPinStatusBadge" style="font-size:10.5px; font-weight:700; color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:10px;">Sin PIN activo</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <button type="button" onclick="abrirModalConfigPin()" style="padding:9px; border-radius:10px; border:1px solid var(--surface-border); background:#FFFFFF; font-size:11.5px; font-weight:700; cursor:pointer;" id="lblBtnConfigPin">🔑 Activar PIN</button>
+            <button type="button" id="btnBloquearAhora" onclick="bloquearPantallaZentra()" style="display:none; padding:9px; border-radius:10px; border:1px solid var(--surface-border); background:#FFFFFF; font-size:11.5px; font-weight:700; cursor:pointer;">🔒 Bloquear</button>
+          </div>
+          <button type="button" onclick="cerrarSesionYCambiarTienda()" style="width:100%; padding:9px; border-radius:10px; border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-size:11.5px; font-weight:700; cursor:pointer;">🚪 Cerrar Sesión / Cambiar de Tienda</button>
+        </div>
+
+        <div style="margin-top:18px; display:flex; gap:10px;">
+          <button type="button" onclick="cerrarModalConfiguracionTienda()" style="flex:1; background:var(--surface-subtle); color:var(--text); border:1px solid var(--surface-border); padding:11px; border-radius:12px; font-weight:700; cursor:pointer;">
+            Cancelar
+          </button>
+          <button type="submit" style="flex:2; background:var(--primary); color:#FFFFFF; border:none; padding:11px; border-radius:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+            <span>Guardar Cambios</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: COMPARTIR TIENDA ONLINE
+       ========================================== -->
+  <div class="modal-overlay" id="modalCompartirTienda">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🛍️ Tu Catálogo de Ventas Online</div>
+        <button type="button" class="modal-close" onclick="cerrarModalCompartirTienda()">✕</button>
+      </div>
+      <div style="padding:10px 0;">
+        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45; margin-bottom:12px;">
+          Tus clientes pueden abrir este enlace en su celular para ver todos tus productos con fotos, agregarlos al carrito y enviarte el pedido con sus datos de entrega por WhatsApp:
+        </p>
+
+        <!-- Estado de sincronización con la nube -->
+        <div id="boxEstadoCompartirNube" style="margin-bottom:12px; padding:10px 12px; background:var(--surface-subtle); border-radius:10px; border:1px solid var(--surface-border);">
+          <div style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+            <span>☁️</span> Verificando estado en la nube...
+          </div>
+        </div>
+
+        <div style="background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:12px; padding:10px; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <input type="text" id="inpEnlaceTiendaPublica" readonly style="flex:1; background:transparent; border:none; font-size:12px; color:var(--text); font-weight:600; outline:none;">
+          <button type="button" onclick="copiarEnlaceTiendaPublica()" style="background:var(--primary); color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:11.5px; font-weight:700; cursor:pointer;">
+            Copiar
+          </button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button type="button" onclick="compartirTiendaWhatsApp()" style="background:#25D366; color:#fff; border:none; border-radius:12px; padding:12px; font-weight:700; font-size:12.5px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+            <span style="font-size:16px;">📲</span> WhatsApp
+          </button>
+          <button type="button" onclick="abrirTiendaPublicaPestana()" style="background:var(--surface-subtle); color:var(--text); border:1px solid var(--surface-border); border-radius:12px; padding:12px; font-weight:700; font-size:12.5px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+            <span style="font-size:16px;">🌐</span> Ver Catálogo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: DESPACHAR PEDIDO CON MENSAJERO
+       ========================================== -->
+  <div class="modal-overlay" id="modalDespachoPedido">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🛵 Despachar Pedido y Notificar</div>
+        <button type="button" class="modal-close" onclick="cerrarModalDespacho()">✕</button>
+      </div>
+
+      <form id="formDespachoPedido" onsubmit="event.preventDefault(); confirmarDespachoPedido();">
+        <input type="hidden" id="despachoOrderIdHidden">
+        
+        <div style="background:var(--surface-subtle); border-radius:12px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Destino de Entrega</div>
+          <div style="font-size:13px; font-weight:800; color:var(--text); margin-top:2px;" id="lblDespachoCliente">Cliente</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="lblDespachoDireccion">Dirección</div>
+        </div>
+
+        <div class="form-group">
+          <label>Nombre del Mensajero o Empresa de Envíos *</label>
+          <input type="text" id="inpNombreMensajero" placeholder="Ej: Carlos Gómez (Moto 2), Domiciliario Express" required>
+        </div>
+
+        <div class="form-group">
+          <label>Teléfono o Placa del Mensajero (Opcional)</label>
+          <input type="text" id="inpTelMensajero" placeholder="Ej: 3105551234 / Placa XYZ-98">
+        </div>
+
+        <button type="submit" class="btn-submit-modal" style="background:linear-gradient(135deg, #2563EB, #1D4ED8);">
+          <span class="material-symbols-outlined" style="font-size:18px;">send</span>
+          <span>Despachar y Notificar por WhatsApp</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 3: COTIZACIONES
+       ========================================== -->
+  <div class="modal-overlay" id="modalCotizaciones">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📋 Cotizaciones y Pedidos Pendientes</div>
+        <button type="button" class="modal-close" onclick="cerrarModalCotizaciones()">✕</button>
+      </div>
+
+      <div id="listaCotizacionesCont" style="max-height:360px; overflow-y:auto;">
+        <!-- Inyectado -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 4: SELECTOR DE TEMAS RETAIL
+       ========================================== -->
+  <div class="modal-overlay" id="modalTemas">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🎨 Paletas de Color para Retail</div>
+        <button type="button" class="modal-close" onclick="cerrarModalTemas()">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Selecciona la apariencia para tu terminal de ventas:</p>
+
+      <div id="listaTemasOpciones">
+        <!-- Clarity -->
+        <div class="theme-card-option" id="opt-clarity" onclick="aplicarTemaRetail('clarity')">
+          <div>
+            <div style="font-weight:800; font-size:13.5px;">Zentra Clarity</div>
+            <div style="font-size:11px; color:var(--text-muted);">Fintech Core • Verde Esmeralda & Menta Neón</div>
+          </div>
+          <div class="theme-color-dots">
+            <div class="color-dot" style="background:#006C46;"></div>
+            <div class="color-dot" style="background:#00D68F;"></div>
+            <div class="color-dot" style="background:#F8F9FF; border:1px solid #CBD5E1;"></div>
+          </div>
+        </div>
+
+        <!-- Esmeralda -->
+        <div class="theme-card-option" id="opt-esmeralda" onclick="aplicarTemaRetail('esmeralda')">
+          <div>
+            <div style="font-weight:800; font-size:13.5px;">Esmeralda & Menta</div>
+            <div style="font-size:11px; color:var(--text-muted);">Comercial Mostrador (Don Pedro)</div>
+          </div>
+          <div class="theme-color-dots">
+            <div class="color-dot" style="background:#2C7A7B;"></div>
+            <div class="color-dot" style="background:#38A169;"></div>
+            <div class="color-dot" style="background:#F0F7F4; border:1px solid #CBD5E1;"></div>
+          </div>
+        </div>
+
+        <!-- Océano -->
+        <div class="theme-card-option" id="opt-oceano" onclick="aplicarTemaRetail('oceano')">
+          <div>
+            <div style="font-weight:800; font-size:13.5px;">Océano & Medianoche</div>
+            <div style="font-size:11px; color:var(--text-muted);">Azul Ejecutivo de alto contraste</div>
+          </div>
+          <div class="theme-color-dots">
+            <div class="color-dot" style="background:#1D4ED8;"></div>
+            <div class="color-dot" style="background:#38BDF8;"></div>
+            <div class="color-dot" style="background:#F1F5F9; border:1px solid #CBD5E1;"></div>
+          </div>
+        </div>
+
+        <!-- Midnight -->
+        <div class="theme-card-option" id="opt-midnight" onclick="aplicarTemaRetail('midnight')">
+          <div>
+            <div style="font-weight:800; font-size:13.5px;">Midnight (Modo Oscuro)</div>
+            <div style="font-size:11px; color:var(--text-muted);">Fondo oscuro descansado para la vista</div>
+          </div>
+          <div class="theme-color-dots">
+            <div class="color-dot" style="background:#0B1C30;"></div>
+            <div class="color-dot" style="background:#00D68F;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 5: REGISTRAR INGRESO / GASTO DIRECTO
+       ========================================== -->
+  <div class="modal-overlay" id="modalMovimientoCaja">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="lblMovimientoTitle">➕ Registrar Movimiento de Caja</div>
+        <button type="button" class="modal-close" onclick="cerrarModalMovimientoCaja()">✕</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); guardarMovimientoCaja();">
+        <input type="hidden" id="movTipoHidden" value="ingreso">
+
+        <div class="form-group">
+          <label>Concepto o Motivo *</label>
+          <input type="text" id="movConceptoInp" placeholder="Ej: Pago de proveedor, base de caja, venta extra" required>
+        </div>
+
+        <div class="form-group">
+          <label>Monto (COP) *</label>
+          <input type="number" id="movMontoInp" placeholder="20000" min="1" required>
+        </div>
+
+        <div class="form-group">
+          <label>Medio de Pago</label>
+          <select id="movMedioSel">
+            <option value="Efectivo">💵 Efectivo</option>
+            <option value="Nequi">🟣 Nequi</option>
+            <option value="Daviplata">🟡 Daviplata</option>
+            <option value="Bancolombia">🔵 Bancolombia</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-submit-modal">
+          <span>Guardar en Caja</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 6: CLIENTES
+       ========================================== -->
+  <div class="modal-overlay" id="modalClientes">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">👥 Directorio de Clientes</div>
+        <button type="button" class="modal-close" onclick="cerrarModalClientes()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="inpNuevoClienteNombre" placeholder="Nombre cliente" style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--surface-border); font-size:12.5px;">
+        <input type="tel" id="inpNuevoClienteTel" placeholder="WhatsApp (312...)" style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--surface-border); font-size:12.5px;">
+        <button type="button" onclick="agregarClienteDirecto()" class="btn-main-order" style="width:auto; padding:8px 12px; font-size:12px;">+ Add</button>
+      </div>
+
+      <div id="listaClientesCont" style="max-height:280px; overflow-y:auto;">
+        <!-- Inyectado -->
+      </div>
+    </div>
+  </div>
+
+  <div id="retailToast" class="retail-toast">Aviso</div>
+
+  <!-- MODAL: ONBOARDING CREAR MI TIENDA / INGRESAR POR CÓDIGO -->
+  <div class="modal-overlay" id="modalOnboardingZentra" style="z-index:9500; background:rgba(15, 23, 42, 0.86); backdrop-filter:blur(8px);">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="text-align:center; margin-bottom:14px;">
+        <img src="img/icon-192.png" alt="Zentra" style="width:58px; height:58px; border-radius:16px; box-shadow:0 8px 20px rgba(0,108,70,0.25); margin-bottom:8px;">
+        <div style="font-size:20px; font-weight:800; color:var(--text);">Bienvenido a Zentra</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Crea tu tienda desde cero o conecta una tienda existente</div>
+      </div>
+
+      <div class="cfg-tabs-bar" style="margin-bottom:14px;">
+        <button type="button" class="cfg-tab-btn active" id="tabOnbCrear" onclick="cambiarTabOnboarding('crear')">✨ Crear Tienda</button>
+        <button type="button" class="cfg-tab-btn" id="tabOnbEntrar" onclick="cambiarTabOnboarding('entrar')">🔑 Ya tengo Código</button>
+      </div>
+
+      <form id="formOnboardingCrear" onsubmit="event.preventDefault(); crearNuevaTiendaZentra();">
+        <div class="form-group">
+          <label>Nombre de tu Tienda / Negocio *</label>
+          <input type="text" id="onbBizName" placeholder="Ej: Minimarket La Esquina, Boutique Aura" required>
+        </div>
+        <div class="form-group">
+          <label>Tu Nombre (Propietario) *</label>
+          <input type="text" id="onbBizOwner" placeholder="Ej: Carlos Martínez" required>
+        </div>
+        <div class="form-group">
+          <label>WhatsApp para Pedidos *</label>
+          <input type="tel" id="onbBizPhone" placeholder="Ej: 312 456 7890" required>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="form-group">
+            <label>Nequi (Opcional)</label>
+            <input type="text" id="onbBizNequi" placeholder="312 456 7890">
+          </div>
+          <div class="form-group">
+            <label>PIN Acceso (Opcional)</label>
+            <input type="password" inputmode="numeric" maxlength="6" id="onbBizPin" placeholder="4-6 dígitos">
+          </div>
+        </div>
+        <button type="submit" style="width:100%; background:var(--primary); color:#FFFFFF; border:none; padding:12px; border-radius:12px; font-weight:800; font-size:13.5px; cursor:pointer; margin-top:6px;">
+          🚀 Crear mi Tienda y Empezar
+        </button>
+      </form>
+
+      <form id="formOnboardingEntrar" style="display:none;" onsubmit="event.preventDefault(); conectarTiendaPorCodigo();">
+        <div class="form-group">
+          <label>Código de tu Tienda (bizId) *</label>
+          <input type="text" id="onbExistingBizId" placeholder="Ej: retail_1796401234_abc12" required>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Encuentras este código en Configuración → Seguridad de tu otro dispositivo.</div>
+        </div>
+        <button type="submit" style="width:100%; background:var(--primary); color:#FFFFFF; border:none; padding:12px; border-radius:12px; font-weight:800; font-size:13.5px; cursor:pointer; margin-top:6px;">
+          ☁️ Conectar mi Tienda
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: STICKER PROFESIONAL DE MEDIOS DE PAGO -->
+  <div class="modal-overlay" id="modalStickerPagos">
+    <div class="modal-box" style="max-width:450px;">
+      <div class="modal-header">
+        <div class="modal-title">✨ Sticker de Medios de Pago</div>
+        <button type="button" class="modal-close" onclick="cerrarModalStickerPagos()">✕</button>
+      </div>
+      <div style="background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:16px; padding:12px; display:flex; justify-content:center; margin-bottom:12px;">
+        <canvas id="canvasStickerPagos" width="1080" height="1350" style="width:100%; max-width:320px; height:auto; border-radius:12px; box-shadow:0 10px 24px rgba(15,23,42,0.16);"></canvas>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" onclick="compartirStickerPagosWhatsApp()" style="width:100%; background:#15803D; color:#FFF; border:none; padding:11px; border-radius:12px; font-weight:800; cursor:pointer;">📲 Enviar Sticker por WhatsApp</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" onclick="descargarStickerPagos()" style="padding:9px; border-radius:10px; border:1px solid var(--surface-border); background:#FFF; font-weight:700; cursor:pointer;">⬇️ Descargar PNG</button>
+          <button type="button" onclick="copiarTextoMediosPago()" style="padding:9px; border-radius:10px; border:1px solid var(--surface-border); background:#FFF; font-weight:700; cursor:pointer;">📋 Copiar Texto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR RESTAURACIÓN DE BACKUP -->
+  <div class="modal-overlay" id="modalRestaurarBackup">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title">📂 Confirmar Restauración</div>
+        <button type="button" class="modal-close" onclick="cerrarModalRestaurarBackup()">✕</button>
+      </div>
+      <div id="backupPreviewBox" style="background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:12px; padding:12px; font-size:12px; margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="cerrarModalRestaurarBackup()" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--surface-border); background:#FFF; font-weight:700; cursor:pointer;">Cancelar</button>
+        <button type="button" onclick="confirmarRestauracionBackup()" style="flex:1.4; padding:10px; border-radius:10px; border:none; background:var(--primary); color:#FFF; font-weight:800; cursor:pointer;">Restaurar Ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR PIN DE PROPIETARIO -->
+  <div class="modal-overlay" id="modalConfigPin">
+    <div class="modal-box" style="max-width:390px;">
+      <div class="modal-header">
+        <div class="modal-title">🔐 PIN de Acceso</div>
+        <button type="button" class="modal-close" onclick="cerrarModalConfigPin()">✕</button>
+      </div>
+      <form onsubmit="event.preventDefault(); guardarPinSeguridad();">
+        <div class="form-group" id="grpPinActual" style="display:none;">
+          <label>PIN Actual *</label>
+          <input type="password" inputmode="numeric" maxlength="6" id="inpPinActual" placeholder="PIN actual">
+        </div>
+        <div class="form-group">
+          <label>Nuevo PIN (4 a 6 dígitos) *</label>
+          <input type="password" inputmode="numeric" maxlength="6" id="inpPinNuevo" placeholder="Ej: 2468" required>
+        </div>
+        <div class="form-group">
+          <label>Confirmar Nuevo PIN *</label>
+          <input type="password" inputmode="numeric" maxlength="6" id="inpPinConfirmar" placeholder="Repite el PIN" required>
+        </div>
+        <button type="submit" style="width:100%; background:var(--primary); color:#FFF; border:none; padding:11px; border-radius:12px; font-weight:800; cursor:pointer;">Guardar PIN</button>
+        <button type="button" id="btnQuitarPin" onclick="quitarPinSeguridad()" style="display:none; width:100%; margin-top:8px; padding:9px; border-radius:10px; border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-weight:700; cursor:pointer;">Desactivar PIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE BLOQUEO POR PIN -->
+  <div class="modal-overlay" id="pinLockOverlay" style="z-index:9999; background:rgba(15,23,42,0.9); backdrop-filter:blur(8px);">
+    <div class="modal-box" style="max-width:350px; text-align:center;">
+      <div style="font-size:36px; margin-bottom:6px;">🔒</div>
+      <div class="modal-title" id="lblLockBizName" style="margin-bottom:4px;">Zentra</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Ingresa tu PIN para desbloquear tu tienda</div>
+      <form onsubmit="event.preventDefault(); validarDesbloqueoPin();">
+        <input type="password" inputmode="numeric" maxlength="6" id="inpPinDesbloqueo" placeholder="••••" autocomplete="off" style="width:100%; text-align:center; font-size:22px; letter-spacing:8px; font-weight:800; padding:12px; border-radius:12px; border:1.5px solid var(--surface-border); margin-bottom:8px;">
+        <div id="lblPinErrorMsg" style="font-size:11.5px; color:#DC2626; font-weight:700; min-height:18px; margin-bottom:10px;"></div>
+        <button type="submit" style="width:100%; background:var(--primary); color:#FFF; border:none; padding:11px; border-radius:12px; font-weight:800; cursor:pointer;">Desbloquear</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/zentra.js"></script>
+</body>
+</html>

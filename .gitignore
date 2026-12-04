@@ -1,24 +1,6 @@
-# Flutter & Dart
-.dart_tool/
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
-build/
-**/build/
-.history
-.gradle/
-**/android/.gradle/
-**/android/app/build/
-
-# IDEs y Editores
-.idea/
-*.iml
-.vscode/
-
-# Sistema Operativo
+.gemini/
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Copias de seguridad locales
-backup_app_actual/
+node_modules/
+*.log
+.vercel/

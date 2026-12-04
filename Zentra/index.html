@@ -698,6 +698,19 @@
       <form id="formConfiguracionTienda" onsubmit="event.preventDefault(); guardarConfiguracionTienda();">
         <!-- 1. INFORMACIÓN DEL NEGOCIO -->
         <div id="cfgSecBiz" class="cfg-section active">
+          <div style="display:flex; align-items:center; gap:12px; background:var(--surface-subtle); border:1px solid var(--surface-border); border-radius:14px; padding:10px 12px; margin-bottom:12px;">
+            <img id="cfgLogoPreviewImg" src="img/icon.png" alt="Logo tienda" style="width:56px; height:56px; border-radius:14px; object-fit:cover; background:#FFFFFF; border:1px solid var(--surface-border); flex-shrink:0;">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:800; color:var(--text);">Logo de tu Tienda</div>
+              <div style="font-size:10.5px; color:var(--text-muted); margin-bottom:6px;">Aparece en el encabezado, catálogo web y sticker de pagos</div>
+              <input type="file" id="cfgLogoFileInp" accept="image/*" style="display:none;" onchange="procesarLogoTienda(event, 'config')">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" onclick="document.getElementById('cfgLogoFileInp').click()" style="padding:5px 10px; border-radius:8px; border:1px solid var(--primary); background:var(--primary-soft, #ECFDF5); color:var(--primary); font-size:11px; font-weight:800; cursor:pointer;">📷 Subir Logo</button>
+                <button type="button" id="btnCfgQuitarLogo" onclick="quitarLogoTienda('config')" style="display:none; padding:5px 9px; border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-size:11px; font-weight:700; cursor:pointer;">Quitar</button>
+              </div>
+            </div>
+          </div>
+
           <div class="form-group">
             <label>Nombre del Negocio / Marca *</label>
             <input type="text" id="cfgBizNameInp" placeholder="Ej: Tienda Don Pedro" required>
@@ -1076,6 +1089,18 @@
       </div>
 
       <form id="formOnboardingCrear" onsubmit="event.preventDefault(); crearNuevaTiendaZentra();">
+        <div style="display:flex; align-items:center; gap:10px; background:var(--surface-subtle); border:1px dashed var(--surface-border); border-radius:12px; padding:8px 10px; margin-bottom:10px;">
+          <img id="onbLogoPreviewImg" src="img/icon.png" alt="Logo" style="width:46px; height:46px; border-radius:12px; object-fit:cover; background:#FFFFFF; border:1px solid var(--surface-border); flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="font-size:11.5px; font-weight:800; color:var(--text);">Logo de tu Tienda (Opcional)</div>
+            <input type="file" id="onbLogoFileInp" accept="image/*" style="display:none;" onchange="procesarLogoTienda(event, 'onboarding')">
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button type="button" onclick="document.getElementById('onbLogoFileInp').click()" style="padding:4px 9px; border-radius:8px; border:1px solid var(--primary); background:#FFFFFF; color:var(--primary); font-size:11px; font-weight:800; cursor:pointer;">📷 Elegir Logo</button>
+              <button type="button" id="btnOnbQuitarLogo" onclick="quitarLogoTienda('onboarding')" style="display:none; padding:4px 8px; border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-size:11px; font-weight:700; cursor:pointer;">Quitar</button>
+            </div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>Nombre de tu Tienda / Negocio *</label>
           <input type="text" id="onbBizName" placeholder="Ej: Minimarket La Esquina, Boutique Aura" required>

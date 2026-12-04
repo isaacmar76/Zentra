@@ -506,6 +506,7 @@
             bancolombia: bizProfile.bancolombia || '',
             brebe: bizProfile.otherPayment || '',
             theme: bizProfile.theme || 'default',
+            logo: bizProfile.logo || null,
             qrImage: bizProfile.qrImage || null,
             catalog: inventory.map(it => {
               const imgs = Array.isArray(it.images) && it.images.length > 0 
@@ -1480,6 +1481,8 @@
 
       cambiarCfgTab('biz');
       actualizarSeleccionTemaEnConfiguracion(currentTheme);
+      logoConfigTemporal = bizProfile.logo || null;
+      actualizarPreviewLogo('config', logoConfigTemporal);
       const lblCod = document.getElementById('lblCodigoTiendaActual');
       if (lblCod) lblCod.innerText = currentBizId || '—';
       actualizarEstadoBackupUI();
@@ -1531,6 +1534,7 @@
       bizProfile.bancolombia = document.getElementById('cfgBizBancolombiaInp').value.trim();
       bizProfile.otherPayment = document.getElementById('cfgBizBreBInp').value.trim();
       bizProfile.brebe = bizProfile.otherPayment;
+      bizProfile.logo = logoConfigTemporal || null;
       bizProfile.theme = currentTheme;
 
       const hdrBiz = document.getElementById('hdrBizName');
@@ -2315,9 +2319,72 @@
     }
 
     // ==========================================
+    // CARGA Y COMPRESIÓN DE LOGO PERSONALIZADO
+    // ==========================================
+    let logoOnboardingTemporal = null;
+    let logoConfigTemporal = null;
+
+    function actualizarPreviewLogo(modo, dataUrl) {
+      const imgId = modo === 'onboarding' ? 'onbLogoPreviewImg' : 'cfgLogoPreviewImg';
+      const btnId = modo === 'onboarding' ? 'btnOnbQuitarLogo' : 'btnCfgQuitarLogo';
+      const img = document.getElementById(imgId);
+      const btn = document.getElementById(btnId);
+      if (img) img.src = dataUrl || 'img/icon.png';
+      if (btn) btn.style.display = dataUrl ? 'inline-block' : 'none';
+    }
+
+    function procesarLogoTienda(event, modo) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 280;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const b64 = canvas.toDataURL('image/jpeg', 0.80);
+          if (modo === 'onboarding') logoOnboardingTemporal = b64;
+          else logoConfigTemporal = b64;
+          actualizarPreviewLogo(modo, b64);
+          mostrarRetailToast('✓ Logo cargado y optimizado');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function quitarLogoTienda(modo) {
+      if (modo === 'onboarding') {
+        logoOnboardingTemporal = null;
+        const inp = document.getElementById('onbLogoFileInp');
+        if (inp) inp.value = '';
+      } else {
+        logoConfigTemporal = null;
+        const inp = document.getElementById('cfgLogoFileInp');
+        if (inp) inp.value = '';
+      }
+      actualizarPreviewLogo(modo, null);
+    }
+
+    // ==========================================
     // ONBOARDING: CREAR TIENDA LIMPIA O CONECTAR POR CÓDIGO
     // ==========================================
     function abrirModalOnboardingZentra() {
+      logoOnboardingTemporal = null;
+      actualizarPreviewLogo('onboarding', null);
       cambiarTabOnboarding('crear');
       const m = document.getElementById('modalOnboardingZentra');
       if (m) m.style.display = 'flex';
@@ -2358,6 +2425,7 @@
         bancolombia: '',
         otherPayment: '',
         brebe: '',
+        logo: logoOnboardingTemporal || null,
         type: 'retail',
         theme: currentTheme || 'clarity',
         createdAt: new Date().toISOString()
@@ -2491,10 +2559,22 @@
       ctx.lineWidth = 4; ctx.strokeStyle = '#CBD5E1'; ctx.stroke();
 
       const cx = W / 2;
-      const initials = (datos.name || 'ZT').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'ZT';
-      ctx.beginPath(); ctx.arc(cx, 185, 56, 0, Math.PI * 2); ctx.fillStyle = '#006C46'; ctx.fill();
-      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 40px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(initials, cx, 187);
+      const logoImgLoaded = bizProfile.logo ? await cargarImgLocal([bizProfile.logo]) : null;
+      if (logoImgLoaded && logoImgLoaded.img) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, 185, 58, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.clip();
+        const im = logoImgLoaded.img;
+        const r = Math.max(116 / im.naturalWidth, 116 / im.naturalHeight);
+        const dw = im.naturalWidth * r, dh = im.naturalHeight * r;
+        ctx.drawImage(im, cx - dw / 2, 185 - dh / 2, dw, dh);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(cx, 185, 58, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = '#006C46'; ctx.stroke();
+      } else {
+        const initials = (datos.name || 'ZT').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'ZT';
+        ctx.beginPath(); ctx.arc(cx, 185, 56, 0, Math.PI * 2); ctx.fillStyle = '#006C46'; ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '800 40px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(initials, cx, 187);
+      }
 
       ctx.fillStyle = '#0F172A'; ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(datos.name.slice(0, 26), cx, 290);

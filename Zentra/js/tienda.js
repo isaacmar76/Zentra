@@ -35,6 +35,7 @@
       daviplata: '',
       bancolombia: '',
       brebe: '',
+      logo: null,
       qrImage: null,
       theme: 'default',
       catalog: []
@@ -106,6 +107,7 @@
                 daviplata: p.daviplata || '',
                 bancolombia: p.bancolombia || '',
                 brebe: p.otherPayment || '',
+                logo: p.logo || p.image || null,
                 qrImage: p.qrImage || null,
                 theme: isTm ? 'clasico' : (p.theme || 'default'),
                 catalog: cat.map((it, idx) => ({
@@ -135,6 +137,7 @@
               daviplata: data.daviplata || '',
               bancolombia: data.bancolombia || '',
               brebe: data.brebe || data.otherPayment || '',
+              logo: data.logo || null,
               qrImage: data.qrImage || null,
               theme: data.theme || (isTm ? 'clasico' : 'default'),
               catalog: Array.isArray(data.catalog) ? data.catalog.map((it, idx) => ({
@@ -176,6 +179,7 @@
             daviplata: p.daviplata || '',
             bancolombia: p.bancolombia || '',
             brebe: p.otherPayment || '',
+            logo: p.logo || p.image || null,
             qrImage: p.qrImage || null,
             theme: p.theme || (isTm ? 'clasico' : 'default'),
             catalog: c.map((it, idx) => ({
@@ -373,8 +377,14 @@ service cloud.firestore {
       }
 
       const avatarBox = document.getElementById('storeAvatar');
-      const initials = storeData.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-      avatarBox.innerText = initials || '🏪';
+      if (storeData.logo && /^(https?:\/\/|data:image\/)/i.test(storeData.logo)) {
+        avatarBox.innerHTML = `<img src="${storeData.logo}" alt="${storeData.name}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block;">`;
+        avatarBox.style.padding = '0';
+        avatarBox.style.overflow = 'hidden';
+      } else {
+        const initials = storeData.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+        avatarBox.innerText = initials || '🏪';
+      }
 
       // Píldoras de Medios de Pago
       const pillsContainer = document.getElementById('storePaymentPills');

@@ -2958,24 +2958,20 @@
     function renderizarSlotsFotoCatalogo() {
       for (let i = 0; i < 3; i++) {
         const box = document.getElementById(`catSlotBox${i}`);
+        const acts = document.getElementById(`catSlotActions${i}`);
         if (!box) continue;
         const src = catFotosSlots[i];
         if (src) {
-          const starHtml = i === 0
-            ? `<span style="position:absolute; top:4px; left:4px; background:#F59E0B; color:#FFF; font-size:9px; font-weight:800; padding:1.5px 5px; border-radius:6px;">⭐ Principal</span>`
-            : `<button type="button" onclick="event.stopPropagation(); hacerPrincipalFotoCatalogo(${i})" title="Hacer principal" style="position:absolute; top:4px; left:4px; background:rgba(61,45,36,0.84); color:#FCD34D; border:none; border-radius:6px; padding:2px 5px; font-size:9px; font-weight:800; cursor:pointer;">⭐ Principal</button>`;
-          const zoomHtml = `<button type="button" onclick="event.stopPropagation(); autoEncuadrarFotoCatalogo(${i})" title="Auto-encuadrar / Acercar" style="position:absolute; bottom:4px; left:4px; background:rgba(61,45,36,0.82); color:#FFF; border:none; border-radius:6px; padding:2px 6px; font-size:10px; cursor:pointer;">🔍</button>`;
-          box.innerHTML = `
-            <img src="${sanitizeMediaUrl(src)}" alt="Foto ${i + 1}" style="object-fit:contain; background:#FFFFFF;">
-            ${starHtml}
-            ${zoomHtml}
-            <button type="button" class="cat-photo-remove" onclick="event.stopPropagation(); quitarFotoCatalogoSlot(${i})" title="Quitar foto">✕</button>
-          `;
+          box.innerHTML = `<img src="${sanitizeMediaUrl(src)}" alt="Foto ${i + 1}" style="object-fit:contain; background:#FFFFFF;">`;
+          box.style.borderColor = i === 0 ? '#F59E0B' : 'var(--border)';
+          if (acts) acts.style.display = 'flex';
         } else {
           box.innerHTML = `
             <span class="material-symbols-outlined" style="font-size:${i === 0 ? 22 : 20}px; color:${i === 0 ? 'var(--primary)' : 'var(--text-muted)'};">${i === 0 ? 'add_a_photo' : 'add_photo_alternate'}</span>
-            <span>${i === 0 ? 'Principal' : 'Foto ' + (i + 1)}</span>
+            <span>Subir</span>
           `;
+          box.style.borderColor = 'var(--border)';
+          if (acts) acts.style.display = 'none';
         }
       }
     }

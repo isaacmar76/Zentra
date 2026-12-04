@@ -571,17 +571,41 @@
           <input type="file" id="catPhotoFile1" accept="image/*" style="display:none;" onchange="procesarFotoCatalogoSlot(1, event)">
           <input type="file" id="catPhotoFile2" accept="image/*" style="display:none;" onchange="procesarFotoCatalogoSlot(2, event)">
           <div class="cat-photo-slots">
-            <div class="cat-photo-slot" id="catSlotBox0" onclick="document.getElementById('catPhotoFile0').click()">
-              <span class="material-symbols-outlined" style="font-size:22px; color:var(--primary);">add_a_photo</span>
-              <span>Principal</span>
+            <div style="text-align:center;">
+              <div style="font-size:10.5px; font-weight:800; color:var(--text); margin-bottom:4px;">Foto 1</div>
+              <div class="cat-photo-slot" id="catSlotBox0" onclick="document.getElementById('catPhotoFile0').click()">
+                <span class="material-symbols-outlined" style="font-size:22px; color:var(--primary);">add_a_photo</span>
+                <span>Subir</span>
+              </div>
+              <div id="catSlotActions0" style="display:none; justify-content:center; gap:5px; margin-top:5px;">
+                <button type="button" title="Imagen principal actual" style="background:#FEF3C7; border:1px solid #F59E0B; border-radius:7px; padding:2px 6px; font-size:11px; cursor:default;">⭐</button>
+                <button type="button" onclick="autoEncuadrarFotoCatalogo(0)" title="Acercar / Auto-encuadrar" style="background:#FFFFFF; border:1px solid var(--border); border-radius:7px; padding:2px 6px; font-size:11px; cursor:pointer;">🔍</button>
+                <button type="button" onclick="quitarFotoCatalogoSlot(0)" title="Quitar foto" style="background:#FEF2F2; border:1px solid #FECACA; color:var(--danger); border-radius:7px; padding:2px 6px; font-size:11px; font-weight:800; cursor:pointer;">✕</button>
+              </div>
             </div>
-            <div class="cat-photo-slot" id="catSlotBox1" onclick="document.getElementById('catPhotoFile1').click()">
-              <span class="material-symbols-outlined" style="font-size:20px;">add_photo_alternate</span>
-              <span>Foto 2</span>
+            <div style="text-align:center;">
+              <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); margin-bottom:4px;">Foto 2</div>
+              <div class="cat-photo-slot" id="catSlotBox1" onclick="document.getElementById('catPhotoFile1').click()">
+                <span class="material-symbols-outlined" style="font-size:20px;">add_photo_alternate</span>
+                <span>Subir</span>
+              </div>
+              <div id="catSlotActions1" style="display:none; justify-content:center; gap:5px; margin-top:5px;">
+                <button type="button" onclick="hacerPrincipalFotoCatalogo(1)" title="Usar como principal" style="background:#FFFFFF; border:1px solid var(--border); border-radius:7px; padding:2px 6px; font-size:11px; cursor:pointer; opacity:0.75;">⭐</button>
+                <button type="button" onclick="autoEncuadrarFotoCatalogo(1)" title="Acercar / Auto-encuadrar" style="background:#FFFFFF; border:1px solid var(--border); border-radius:7px; padding:2px 6px; font-size:11px; cursor:pointer;">🔍</button>
+                <button type="button" onclick="quitarFotoCatalogoSlot(1)" title="Quitar foto" style="background:#FEF2F2; border:1px solid #FECACA; color:var(--danger); border-radius:7px; padding:2px 6px; font-size:11px; font-weight:800; cursor:pointer;">✕</button>
+              </div>
             </div>
-            <div class="cat-photo-slot" id="catSlotBox2" onclick="document.getElementById('catPhotoFile2').click()">
-              <span class="material-symbols-outlined" style="font-size:20px;">add_photo_alternate</span>
-              <span>Foto 3</span>
+            <div style="text-align:center;">
+              <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); margin-bottom:4px;">Foto 3</div>
+              <div class="cat-photo-slot" id="catSlotBox2" onclick="document.getElementById('catPhotoFile2').click()">
+                <span class="material-symbols-outlined" style="font-size:20px;">add_photo_alternate</span>
+                <span>Subir</span>
+              </div>
+              <div id="catSlotActions2" style="display:none; justify-content:center; gap:5px; margin-top:5px;">
+                <button type="button" onclick="hacerPrincipalFotoCatalogo(2)" title="Usar como principal" style="background:#FFFFFF; border:1px solid var(--border); border-radius:7px; padding:2px 6px; font-size:11px; cursor:pointer; opacity:0.75;">⭐</button>
+                <button type="button" onclick="autoEncuadrarFotoCatalogo(2)" title="Acercar / Auto-encuadrar" style="background:#FFFFFF; border:1px solid var(--border); border-radius:7px; padding:2px 6px; font-size:11px; cursor:pointer;">🔍</button>
+                <button type="button" onclick="quitarFotoCatalogoSlot(2)" title="Quitar foto" style="background:#FEF2F2; border:1px solid #FECACA; color:var(--danger); border-radius:7px; padding:2px 6px; font-size:11px; font-weight:800; cursor:pointer;">✕</button>
+              </div>
             </div>
           </div>
         </div>

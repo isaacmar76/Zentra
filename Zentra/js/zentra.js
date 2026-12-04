@@ -1336,19 +1336,16 @@
 
     function renderizarPreviewSlot(slotIdx, src) {
       const box = document.getElementById(`slotPreview${slotIdx}`);
-      const btnQ = document.getElementById(`btnQuitarSlot${slotIdx}`);
+      const actions = document.getElementById(`slotActions${slotIdx}`);
       if (!box) return;
-      box.style.position = 'relative';
       if (src) {
-        const starHtml = slotIdx === 0
-          ? `<span style="position:absolute; top:3px; left:3px; background:#F59E0B; color:#FFF; font-size:9px; font-weight:800; padding:1.5px 5px; border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,0.2);">⭐ Principal</span>`
-          : `<button type="button" onclick="event.stopPropagation(); hacerPrincipalFotoSlot(${slotIdx})" title="Usar como imagen principal" style="position:absolute; top:3px; left:3px; background:rgba(15,23,42,0.82); color:#FCD34D; border:none; border-radius:6px; padding:2px 6px; font-size:9.5px; font-weight:800; cursor:pointer;">⭐ Principal</button>`;
-        const zoomHtml = `<button type="button" onclick="event.stopPropagation(); autoEncuadrarFotoSlot(${slotIdx})" title="Auto-encuadrar / Acercar producto" style="position:absolute; bottom:3px; right:3px; background:rgba(15,23,42,0.82); color:#FFF; border:none; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:800; cursor:pointer;">🔍</button>`;
-        box.innerHTML = `<img src="${src}" style="width:100%; height:100%; object-fit:contain; background:#FFFFFF;" onerror="this.onerror=null;this.parentNode.innerHTML='🛍️';">${starHtml}${zoomHtml}`;
-        if (btnQ) btnQ.style.display = 'inline-block';
+        box.innerHTML = `<img src="${src}" style="width:100%; height:100%; object-fit:contain; background:#FFFFFF;" onerror="this.onerror=null;this.parentNode.innerHTML='🛍️';">`;
+        box.style.borderColor = slotIdx === 0 ? '#F59E0B' : 'var(--surface-border)';
+        if (actions) actions.style.display = 'flex';
       } else {
         box.innerHTML = (slotIdx === 0) ? '🛍️' : '➕';
-        if (btnQ) btnQ.style.display = 'none';
+        box.style.borderColor = 'var(--surface-border)';
+        if (actions) actions.style.display = 'none';
       }
     }
 

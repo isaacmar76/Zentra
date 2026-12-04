@@ -1,0 +1,26 @@
+{
+  "name": "Zentra Studio - Talleres y Proyectos",
+  "short_name": "Zentra Studio",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5EFE6",
+  "theme_color": "#B37070",
+  "description": "Gestión integral para talleres creativos, pedidos por encargo, abonos, tareas, caja diaria y catálogo en línea.",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zentra Studio • Video Pitch Oficial</title>
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..700,0..1,0&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1E1612;
+      --surface: #2B201A;
+      --primary: #B37070;
+      --accent: #D4A5A5;
+      --cream: #F5EFE6;
+      --text: #FAF5EF;
+      --muted: #CBBAB0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #352720 0%, #17110E 75%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .stage-shell {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--cream);
+    }
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #B37070 0%, #D4A5A5 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 4px 14px rgba(179,112,112,0.35);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid rgba(232,196,196,0.28);
+      background: rgba(255,255,255,0.06);
+      color: var(--cream);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+    .btn:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, #B37070 0%, #9E5B5B 100%);
+      border-color: #D4A5A5;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(179,112,112,0.35);
+    }
+    .btn.record {
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      border-color: #86EFAC;
+      color: #FFFFFF;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #F5EFE6;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid rgba(232,196,196,0.35);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    #pitchCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(43, 32, 26, 0.42);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+    .play-overlay.hidden { opacity: 0; pointer-events: none; }
+    .play-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #B37070 0%, #D4A5A5 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(179,112,112,0.5);
+      transition: transform 0.2s ease;
+    }
+    .play-overlay:hover .play-circle { transform: scale(1.07); }
+    .play-caption {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    }
+
+    .controls-bar {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(232,196,196,0.18);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #B37070, #E8C4C4);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+    .time-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 88px;
+      text-align: right;
+    }
+    .scene-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .scene-pill {
+      flex: 1 1 120px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .scene-pill.active {
+      background: rgba(179,112,112,0.28);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .status-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-shell">
+    <div class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot">🎨</span>
+        <span>Zentra Studio • Video Pitch para Clientes (1080p)</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn" id="btnPlayPause" onclick="togglePlay()">
+          <span class="material-symbols-outlined" id="iconPlayPause" style="font-size:18px;">play_arrow</span>
+          <span id="lblPlayPause">Reproducir</span>
+        </button>
+        <button type="button" class="btn" id="btnMute" onclick="toggleMute()">
+          <span class="material-symbols-outlined" id="iconMute" style="font-size:18px;">volume_up</span>
+          <span>Música</span>
+        </button>
+        <button type="button" class="btn" onclick="toggleFullscreen()">
+          <span class="material-symbols-outlined" style="font-size:18px;">fullscreen</span>
+          <span>Pantalla Completa</span>
+        </button>
+        <button type="button" class="btn record" id="btnExportVideo" onclick="exportarVideoPitch()">
+          <span class="material-symbols-outlined" style="font-size:18px;">movie</span>
+          <span id="lblExportBtn">Descargar Video</span>
+        </button>
+        <a href="index.html" class="btn">
+          <span class="material-symbols-outlined" style="font-size:17px;">arrow_back</span>
+          <span>Ir a la App</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="video-frame" id="videoFrame">
+      <canvas id="pitchCanvas" width="1920" height="1080"></canvas>
+      <div class="play-overlay" id="playOverlay" onclick="startPitchFromBeginning()">
+        <div class="play-circle">
+          <span class="material-symbols-outlined" style="font-size:44px;">play_arrow</span>
+        </div>
+        <div class="play-caption">Toca para ver la presentación de Zentra Studio (1:07 con narración y música)</div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="progress-row">
+        <div class="progress-track" id="progressTrack" onclick="seekFromClick(event)">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="time-label" id="timeLabel">0:00 / 1:07</div>
+      </div>
+      <div class="scene-pills" id="scenePills">
+        <button type="button" class="scene-pill active" onclick="jumpToScene(0)">1. Historia</button>
+        <button type="button" class="scene-pill" onclick="jumpToScene(1)">2. Proyectos 4×1</button>
+        <button type="button" class="scene-pill" onclick="jumpToScene(2)">3. Catálogo Boutique</button>
+        <button type="button" class="scene-pill" onclick="jumpToScene(3)">4. 1 Toque a Proyecto</button>
+        <button type="button" class="scene-pill" onclick="jumpToScene(4)">5. Sticker Pagos & PIN</button>
+        <button type="button" class="scene-pill" onclick="jumpToScene(5)">6. Cierre</button>
+      </div>
+      <div class="status-note" id="statusNote">
+        Consejo: pulsa <b>Pantalla Completa</b> para presentarlo en vivo o <b>Descargar Video</b> para generar el archivo con música listo para enviar por WhatsApp.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('pitchCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1920;
+    const H = 1080;
+
+    // Duración total: 67 segundos sincronizados con narración profesional (es-CO)
+    const SCENES = [
+      { id: 0, start: 0.0,  end: 11.4, name: 'Historia', audio: 'audio/scene1.mp3' },
+      { id: 1, start: 11.4, end: 24.2, name: 'Proyectos 4×1', audio: 'audio/scene2.mp3' },
+      { id: 2, start: 24.2, end: 35.5, name: 'Catálogo Boutique', audio: 'audio/scene3.mp3' },
+      { id: 3, start: 35.5, end: 46.3, name: '1 Toque a Proyecto', audio: 'audio/scene4.mp3' },
+      { id: 4, start: 46.3, end: 57.2, name: 'Sticker Pagos & PIN', audio: 'audio/scene5.mp3' },
+      { id: 5, start: 57.2, end: 67.0, name: 'Cierre', audio: 'audio/scene6.mp3' }
+    ];
+    const TOTAL_DURATION = 67.0;
+
+    // Precargar imágenes reales del proyecto (logos de pago + ícono Zentra)
+    const assets = { nequi: null, daviplata: null, brebe: null, icon: null };
+    function loadAsset(key, src) {
+      const img = new Image();
+      img.onload = () => { assets[key] = img; };
+      img.src = src;
+    }
+    loadAsset('nequi', 'img/pagos/Nequi.png');
+    loadAsset('daviplata', 'img/pagos/Daviplata.jpg');
+    loadAsset('brebe', 'img/pagos/bre-b-logo.png');
+    loadAsset('icon', 'img/icon-192.png');
+
+    // Estado de reproducción
+    let isPlaying = false;
+    let isMuted = false;
+    let isRecording = false;
+    let currentTime = 0;
+    let lastTs = null;
+
+    // Motor de música ambiental boutique + narración sincronizada (Web Audio API)
+    let audioCtx = null;
+    let masterGain = null;
+    let musicGain = null;
+    let voiceGain = null;
+    let mediaDest = null;
+    let musicInterval = null;
+    let chordStep = 0;
+    let voiceBuffers = {};
+    let currentVoiceSource = null;
+    let lastSpokenScene = -1;
+
+    // Progresión cálida emocional (Fmaj7 -> Cmaj7 -> Dm7 -> Bbmaj7)
+    const CHORDS = [
+      [174.61, 220.00, 261.63, 329.63, 440.00],
+      [130.81, 196.00, 246.94, 329.63, 392.00],
+      [146.83, 220.00, 261.63, 349.23, 440.00],
+      [116.54, 174.61, 220.00, 293.66, 349.23]
+    ];
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = isMuted ? 0 : 1.0;
+      masterGain.connect(audioCtx.destination);
+
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = 0.09;
+      musicGain.connect(masterGain);
+
+      voiceGain = audioCtx.createGain();
+      voiceGain.gain.value = 1.0;
+      voiceGain.connect(masterGain);
+
+      mediaDest = audioCtx.createMediaStreamDestination();
+      masterGain.connect(mediaDest);
+      preloadVoiceovers();
+    }
+
+    async function preloadVoiceovers() {
+      if (!audioCtx) return;
+      for (const sc of SCENES) {
+        if (!sc.audio || voiceBuffers[sc.id]) continue;
+        try {
+          const resp = await fetch(sc.audio);
+          if (!resp.ok) continue;
+          const arr = await resp.arrayBuffer();
+          voiceBuffers[sc.id] = await audioCtx.decodeAudioData(arr);
+        } catch (err) {
+          console.warn('No se pudo cargar narración', sc.audio, err);
+        }
+      }
+    }
+
+    function stopCurrentVoice() {
+      if (currentVoiceSource) {
+        try { currentVoiceSource.stop(); } catch (_) {}
+        currentVoiceSource = null;
+      }
+    }
+
+    function playVoiceForScene(scId, offsetSec = 0) {
+      if (!audioCtx || !voiceGain) return;
+      const buf = voiceBuffers[scId];
+      if (!buf) return;
+      stopCurrentVoice();
+      if (offsetSec >= buf.duration) return;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(voiceGain);
+      src.start(0, Math.max(0, offsetSec));
+      currentVoiceSource = src;
+    }
+
+    function playWarmChord(freqs) {
+      if (!audioCtx || !musicGain || isMuted) return;
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+
+        const delay = idx * 0.09;
+        gain.gain.setValueAtTime(0.0001, now + delay);
+        gain.gain.linearRampToValueAtTime(idx === 0 ? 0.22 : 0.09, now + delay + 0.45);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 3.6);
+
+        osc.connect(gain);
+        gain.connect(musicGain);
+        osc.start(now + delay);
+        osc.stop(now + delay + 3.7);
+      });
+    }
+
+    function startMusic() {
+      initAudio();
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      stopMusic();
+      playWarmChord(CHORDS[chordStep % CHORDS.length]);
+      chordStep++;
+      musicInterval = setInterval(() => {
+        if (!isPlaying) return;
+        playWarmChord(CHORDS[chordStep % CHORDS.length]);
+        chordStep++;
+      }, 3800);
+    }
+
+    function stopMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    // Helpers de animación y dibujo
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOut = (t) => {
+      t = clamp(t);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+
+    function rrect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawWrappedText(text, x, y, maxW, lineH, align = 'left') {
+      ctx.textAlign = align;
+      const words = text.split(' ');
+      let line = '';
+      let curY = y;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, curY);
+          line = w;
+          curY += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, curY);
+      return curY;
+    }
+
+    function drawFitText(text, x, y, maxW, weight, baseSize, family = 'Poppins, sans-serif', align = 'left') {
+      let size = baseSize;
+      ctx.textAlign = align;
+      ctx.font = `${weight} ${size}px ${family}`;
+      while (ctx.measureText(text).width > maxW && size > 13) {
+        size -= 1;
+        ctx.font = `${weight} ${size}px ${family}`;
+      }
+      ctx.fillText(text, x, y);
+    }
+
+    // Partículas bokeh suaves para el fondo artesanal
+    const particles = Array.from({ length: 24 }, (_, i) => ({
+      x: (i * 197) % W,
+      y: (i * 131) % H,
+      r: 40 + (i % 5) * 32,
+      speed: 8 + (i % 4) * 5,
+      alpha: 0.05 + (i % 4) * 0.025
+    }));
+
+    function drawBackdrop(t, darkMode = false) {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      if (darkMode) {
+        g.addColorStop(0, '#3D2D24');
+        g.addColorStop(0.55, '#5C4037');
+        g.addColorStop(1, '#2B1F19');
+      } else {
+        g.addColorStop(0, '#FBF7F2');
+        g.addColorStop(0.55, '#F5EAE2');
+        g.addColorStop(1, '#EFE0DC');
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      particles.forEach((p, idx) => {
+        const px = (p.x + t * p.speed) % (W + 200) - 100;
+        const py = p.y + Math.sin(t * 0.8 + idx) * 18;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = darkMode
+          ? `rgba(212, 165, 165, ${p.alpha})`
+          : `rgba(179, 112, 112, ${p.alpha})`;
+        ctx.fill();
+      });
+    }
+
+    function drawPhoneShell(x, y, w, h, drawInner) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(61, 45, 36, 0.28)';
+      ctx.shadowBlur = 46;
+      ctx.shadowOffsetY = 22;
+      rrect(x, y, w, h, 52);
+      ctx.fillStyle = '#3D2D24';
+      ctx.fill();
+      ctx.restore();
+
+      // Pantalla interior
+      const pad = 16;
+      const sx = x + pad, sy = y + pad, sw = w - pad * 2, sh = h - pad * 2;
+      ctx.save();
+      rrect(sx, sy, sw, sh, 40);
+      ctx.fillStyle = '#F5EFE6';
+      ctx.fill();
+      ctx.clip();
+
+      drawInner(sx, sy, sw, sh);
+
+      // Notch superior
+      rrect(sx + sw / 2 - 58, sy + 10, 116, 20, 10);
+      ctx.fillStyle = '#3D2D24';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBadgePill(x, y, text, bg = '#F9EBEA', color = '#B37070', border = '#E8C4C4') {
+      ctx.font = '800 22px Poppins, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 44;
+      const ph = 46;
+      rrect(x, y, pw, ph, 23);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + 22, y + ph / 2 + 1);
+      return pw;
+    }
+
+    // ==========================================
+    // ESCENA 1: HOOK EMOCIONAL + MARCA (0 - 7.5s)
+    // ==========================================
+    function drawScene1(localT, t) {
+      drawBackdrop(t, false);
+      const p1 = easeOut(localT / 1.2);
+      const p2 = easeOut((localT - 1.6) / 1.1);
+      const p3 = easeOut((localT - 3.0) / 1.2);
+
+      // Emblema central animado
+      ctx.save();
+      ctx.globalAlpha = p1;
+      const cy = 270 - (1 - p1) * 35;
+      const eg = ctx.createLinearGradient(W / 2 - 70, cy - 70, W / 2 + 70, cy + 70);
+      eg.addColorStop(0, '#B37070');
+      eg.addColorStop(1, '#D4A5A5');
+      ctx.shadowColor = 'rgba(179,112,112,0.35)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+      rrect(W / 2 - 68, cy - 68, 136, 136, 38);
+      ctx.fillStyle = eg;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 66px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🎨', W / 2, cy + 4);
+      ctx.restore();
+
+      // Título principal
+      ctx.save();
+      ctx.globalAlpha = p2;
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 84px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Zentra Studio', W / 2, 465 + (1 - p2) * 30);
+
+      ctx.fillStyle = '#B37070';
+      ctx.font = '700 32px Poppins, sans-serif';
+      ctx.fillText('EL CENTRO DE CONTROL PARA TALLERES CREATIVOS', W / 2, 535 + (1 - p2) * 20);
+      ctx.restore();
+
+      // Frase emocional
+      ctx.save();
+      ctx.globalAlpha = p3;
+      const cardW = 1240, cardH = 190;
+      rrect(W / 2 - cardW / 2, 625 + (1 - p3) * 30, cardW, cardH, 32);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#E8C4C4';
+      ctx.stroke();
+
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '600 36px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('“Tu talento merece brillar, no perderse entre', W / 2, 695 + (1 - p3) * 30);
+      ctx.fillStyle = '#B37070';
+      ctx.font = '800 38px Poppins, sans-serif';
+      ctx.fillText('chats desordenados, cuadernos y cuentas enredadas.”', W / 2, 755 + (1 - p3) * 30);
+      ctx.restore();
+    }
+
+    // ==========================================
+    // ESCENA 2: PROYECTOS 4x1 + TAREAS + UTILIDAD
+    // ==========================================
+    function drawScene2(localT, t) {
+      drawBackdrop(t, false);
+      const enter = easeOut(localT / 0.9);
+      const phoneX = 1140 + (1 - enter) * 120;
+
+      // Columna izquierda: copy comercial
+      ctx.save();
+      ctx.globalAlpha = enter;
+      drawBadgePill(120, 175, '01 • GESTIÓN SIN ESTRÉS');
+
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 66px Poppins, sans-serif';
+      drawWrappedText('Control total de cada proyecto', 120, 290, 880, 78, 'left');
+
+      ctx.fillStyle = '#7A6456';
+      ctx.font = '500 30px "Plus Jakarta Sans", sans-serif';
+      drawWrappedText(
+        'Sigue cada encargo desde la cotización hasta la entrega, conoce tu ganancia real por proyecto y mantén tus tareas pendientes siempre a la vista.',
+        120, 480, 860, 46, 'left'
+      );
+
+      const bullets = [
+        ['📋', 'Ficha 4×1 en tu celular: Detalles, Insumos, Abonos y Envío'],
+        ['⭐', 'Utilidad neta automática: Cobrado menos Compras al instante'],
+        ['✅', 'Carrusel de Tareas Pendientes que rota en tu pantalla principal']
+      ];
+      bullets.forEach((b, i) => {
+        const bp = easeOut((localT - 0.7 - i * 0.45) / 0.6);
+        ctx.save();
+        ctx.globalAlpha = bp;
+        const by = 660 + i * 96 + (1 - bp) * 20;
+        rrect(120, by, 940, 76, 20);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#E8C4C4';
+        ctx.stroke();
+        ctx.fillStyle = '#5C4A3E';
+        ctx.textBaseline = 'middle';
+        drawFitText(`${b[0]}  ${b[1]}`, 148, by + 39, 884, '700', 23);
+        ctx.restore();
+      });
+      ctx.restore();
+
+      // Mockup Celular derecho
+      drawPhoneShell(phoneX, 95, 520, 890, (sx, sy, sw, sh) => {
+        // Header minimalista
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(sx, sy, sw, 112);
+        ctx.fillStyle = '#5C4A3E';
+        ctx.font = '800 22px Poppins, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('TM Diseños Creativos', sx + 26, sy + 72);
+
+        // 2 íconos minimalistas en header
+        rrect(sx + sw - 114, sy + 50, 40, 40, 12);
+        ctx.fillStyle = '#FAF5EF'; ctx.fill();
+        ctx.strokeStyle = '#E8C4C4'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.font = '700 18px Poppins, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#5C4A3E';
+        ctx.fillText('🛒', sx + sw - 94, sy + 72);
+
+        rrect(sx + sw - 64, sy + 50, 40, 40, 12);
+        ctx.fillStyle = '#FAF5EF'; ctx.fill(); ctx.stroke();
+        ctx.fillText('⚙️', sx + sw - 44, sy + 72);
+
+        // Tarjeta Ficha 4x1
+        rrect(sx + 20, sy + 132, sw - 40, 470, 24);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#E8C4C4'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#5C4A3E';
+        ctx.font = '800 23px Poppins, sans-serif';
+        ctx.fillText('Invitaciones Boda Sofía', sx + 40, sy + 174);
+        ctx.fillStyle = '#15803D';
+        ctx.font = '700 15px Poppins, sans-serif';
+        ctx.fillText('💬 301 133 9296 • WhatsApp 1 toque', sx + 40, sy + 202);
+
+        // Pestañas 4x1 animadas
+        const activeTab = Math.floor(localT / 1.8) % 4;
+        const tabs = [['📋', 'Detalles'], ['🛍️', 'Insumos'], ['💰', 'Abonos'], ['🛵', 'Envío']];
+        const tw = (sw - 80 - 18) / 4;
+        tabs.forEach((tb, idx) => {
+          const tx = sx + 40 + idx * (tw + 6);
+          rrect(tx, sy + 226, tw, 64, 14);
+          ctx.fillStyle = idx === activeTab ? '#B37070' : '#FAF5EF';
+          ctx.fill();
+          ctx.strokeStyle = idx === activeTab ? '#B37070' : '#E8C4C4';
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = idx === activeTab ? '#FFFFFF' : '#5C4A3E';
+          ctx.font = '700 20px Poppins, sans-serif';
+          ctx.fillText(tb[0], tx + tw / 2, sy + 249);
+          ctx.font = '800 13px Poppins, sans-serif';
+          ctx.fillText(tb[1], tx + tw / 2, sy + 274);
+        });
+
+        // Card de Utilidad Real
+        rrect(sx + 40, sy + 312, sw - 80, 126, 18);
+        ctx.fillStyle = '#ECFDF5'; ctx.fill();
+        ctx.strokeStyle = '#A7F3D0'; ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#065F46';
+        ctx.font = '800 14px Poppins, sans-serif';
+        ctx.fillText('⭐ UTILIDAD NETA DE ESTE PROYECTO', sx + 60, sy + 344);
+        ctx.fillStyle = '#047857';
+        ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('$245.000 COP', sx + 60, sy + 386);
+        ctx.font = '700 14px Poppins, sans-serif';
+        ctx.fillText('Abonado: $360.000 • Insumos: $115.000 (68%)', sx + 60, sy + 418);
+
+        // Barra de estado
+        rrect(sx + 40, sy + 458, sw - 80, 56, 14);
+        ctx.fillStyle = '#FAF5EF'; ctx.fill();
+        ctx.fillStyle = '#5C4A3E';
+        ctx.font = '700 16px Poppins, sans-serif';
+        ctx.fillText('🎨 Estado: En Diseño Digital', sx + 60, sy + 492);
+
+        rrect(sx + 40, sy + 528, sw - 80, 52, 14);
+        ctx.fillStyle = '#B37070'; ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 16px Poppins, sans-serif';
+        ctx.fillText('💬 Enviar Cotización por WhatsApp', sx + sw / 2, sy + 556);
+
+        // Carrusel de Tareas Pendientes (2 por vista)
+        rrect(sx + 20, sy + 622, sw - 40, 210, 22);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#E8C4C4'; ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#5C4A3E';
+        ctx.font = '800 17px Poppins, sans-serif';
+        ctx.fillText('✅ Tareas Pendientes (4)', sx + 40, sy + 656);
+
+        const taskPairs = [
+          ['Comprar cartulina perlada rosa', 'Enviar boceto final a Katherine'],
+          ['Cortar 50 cajas sorpresa doradas', 'Coordinar mensajero 4:00 PM']
+        ];
+        const pair = taskPairs[Math.floor(localT / 2.8) % 2];
+        pair.forEach((txt, i) => {
+          const ty = sy + 680 + i * 62;
+          rrect(sx + 40, ty, sw - 80, 50, 12);
+          ctx.fillStyle = '#FAF5EF'; ctx.fill();
+          ctx.fillStyle = '#5C4A3E';
+          ctx.font = '600 15px Poppins, sans-serif';
+          ctx.fillText(`☐  ${txt}`, sx + 56, ty + 30);
+        });
+      });
+    }
+
+    // ==========================================
+    // ESCENA 3: CATÁLOGO BOUTIQUE + INSTAGRAM
+    // ==========================================
+    function drawScene3(localT, t) {
+      drawBackdrop(t, false);
+      const enter = easeOut(localT / 0.9);
+
+      // Mockup Celular izquierdo
+      drawPhoneShell(150 - (1 - enter) * 100, 95, 520, 890, (sx, sy, sw, sh) => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(sx, sy, sw, 118);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#5C4A3E';
+        ctx.font = '800 22px Poppins, sans-serif';
+        ctx.fillText('TM Diseños Creativos ✓', sx + 26, sy + 72);
+        ctx.fillStyle = '#15803D';
+        ctx.font = '700 13px Poppins, sans-serif';
+        ctx.fillText('● Abierto para pedidos en línea', sx + 26, sy + 98);
+
+        // Tarjeta de Bienvenida + Instagram
+        rrect(sx + 20, sy + 134, sw - 40, 224, 22);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#E8C4C4'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = '#B37070';
+        ctx.font = '800 17px Poppins, sans-serif';
+        ctx.fillText('✨ ¡Bienvenido al Mundo de la', sx + 38, sy + 170);
+        ctx.fillText('Papelería Creativa!', sx + 38, sy + 194);
+
+        ctx.fillStyle = '#5C4A3E';
+        ctx.font = '500 13.5px "Plus Jakarta Sans", sans-serif';
+        drawWrappedText('Queremos que cada detalle refleje tu estilo y personalidad. Te guiamos en cada paso.', sx + 38, sy + 228, sw - 76, 20, 'left');
+
+        // Botón Instagram degradado
+        const igGrad = ctx.createLinearGradient(sx + 38, sy + 292, sx + 350, sy + 334);
+        igGrad.addColorStop(0, '#F58529');
+        igGrad.addColorStop(0.5, '#DD2A7B');
+        igGrad.addColorStop(1, '#8134AF');
+        rrect(sx + 38, sy + 292, 330, 44, 22);
+        ctx.fillStyle = igGrad; ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 14px Poppins, sans-serif';
+        ctx.fillText('📸  @tm_disenos__toppers_y_cajas', sx + 56, sy + 319);
+
+        // Tarjetas de productos con 3 fotos
+        const prods = [
+          { name: 'Cake Topper 3D Dorado', price: '$38.000 COP', prep: '⏱️ 2 días hábiles', emoji: '🎂' },
+          { name: 'Caja Sorpresa Floral', price: '$65.000 COP', prep: '⏱️ 3 días hábiles', emoji: '🎁' }
+        ];
+        prods.forEach((pr, i) => {
+          const py = sy + 380 + i * 170;
+          rrect(sx + 20, py, sw - 40, 150, 20);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.strokeStyle = '#E8C4C4'; ctx.stroke();
+
+          rrect(sx + 36, py + 18, 114, 114, 16);
+          ctx.fillStyle = '#FAF5EF'; ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.font = '46px Poppins, sans-serif';
+          ctx.fillText(pr.emoji, sx + 93, py + 82);
+
+          rrect(sx + 96, py + 104, 48, 22, 8);
+          ctx.fillStyle = 'rgba(61,45,36,0.82)'; ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 11px Poppins, sans-serif';
+          ctx.fillText('📷 3', sx + 120, py + 116);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#5C4A3E';
+          ctx.font = '800 18px Poppins, sans-serif';
+          ctx.fillText(pr.name, sx + 168, py + 46);
+          ctx.fillStyle = '#B37070';
+          ctx.font = '700 13px Poppins, sans-serif';
+          ctx.fillText(pr.prep, sx + 168, py + 74);
+          ctx.fillStyle = '#3D2D24';
+          ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(pr.price, sx + 168, py + 114);
+
+          rrect(sx + sw - 146, py + 94, 108, 36, 12);
+          ctx.fillStyle = '#B37070'; ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 13px Poppins, sans-serif';
+          ctx.fillText('+ Carrito', sx + sw - 92, py + 113);
+        });
+
+        // Barra flotante del carrito
+        rrect(sx + 24, sy + sh - 86, sw - 48, 64, 18);
+        ctx.fillStyle = '#5C4A3E'; ctx.fill();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 16px Poppins, sans-serif';
+        ctx.fillText('🛒 2 creaciones • $103.000 COP', sx + 44, sy + sh - 52);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#E8C4C4';
+        ctx.fillText('Pedir →', sx + sw - 44, sy + sh - 52);
+      });
+
+      // Columna derecha: copy comercial
+      ctx.save();
+      ctx.globalAlpha = enter;
+      drawBadgePill(760, 175, '02 • TU CATÁLOGO BOUTIQUE 24/7');
+
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 66px Poppins, sans-serif';
+      drawWrappedText('Vende con una experiencia que enamora', 760, 290, 1000, 78, 'left');
+
+      ctx.fillStyle = '#7A6456';
+      ctx.font = '500 30px "Plus Jakarta Sans", sans-serif';
+      drawWrappedText(
+        'Comparte tu catálogo completo o un solo producto por WhatsApp. Tus clientes ven hasta 3 fotos, eligen fecha deseada, escriben su personalización y hacen su pedido en segundos.',
+        760, 480, 980, 46, 'left'
+      );
+
+      const pills = [
+        '📸 Hasta 3 fotos desde tu celular (compresión automática)',
+        '📲 Comparte el catálogo completo o 1 producto por WhatsApp',
+        '🎨 Integrado con tu bienvenida e Instagram oficial'
+      ];
+      pills.forEach((txt, i) => {
+        const bp = easeOut((localT - 0.8 - i * 0.45) / 0.6);
+        ctx.save();
+        ctx.globalAlpha = bp;
+        const by = 685 + i * 90 + (1 - bp) * 20;
+        rrect(760, by, 980, 72, 20);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#E8C4C4'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#5C4A3E';
+        ctx.textBaseline = 'middle';
+        drawFitText(txt, 790, by + 37, 920, '700', 23);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // ==========================================
+    // ESCENA 4: PEDIDO WEB -> PROYECTO EN 1 TOQUE
+    // ==========================================
+    function drawScene4(localT, t) {
+      drawBackdrop(t, false);
+      const enter = easeOut(localT / 0.9);
+      const converted = localT > 3.8;
+
+      ctx.save();
+      ctx.globalAlpha = enter;
+      drawBadgePill(W / 2 - 220, 105, '03 • AUTOMATIZACIÓN EN VIVO');
+
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 66px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Del Catálogo Web a tu Taller en 1 Toque', W / 2, 240);
+
+      ctx.fillStyle = '#7A6456';
+      ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Cero transcripciones manuales: el pedido entra en vivo y se convierte en proyecto listo para producir.', W / 2, 298);
+
+      // Tarjeta izquierda: Pedido Web Entrante
+      rrect(160, 390, 680, 480, 30);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.strokeStyle = '#B37070'; ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.textAlign = 'left';
+      drawBadgePill(198, 426, '🌐 PEDIDO WEB EN VIVO', '#FEF3C7', '#B45309', '#FDE68A');
+
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 32px Poppins, sans-serif';
+      ctx.fillText('#PED-4821 • Camila Torres', 198, 526);
+      ctx.fillStyle = '#8D7768';
+      ctx.font = '600 22px Poppins, sans-serif';
+      ctx.fillText('📞 315 890 4421 • 💳 Nequi', 198, 566);
+
+      rrect(198, 594, 604, 155, 18);
+      ctx.fillStyle = '#FAF5EF'; ctx.fill();
+      ctx.fillStyle = '#5C4A3E';
+      drawFitText('• 1x Caja Sorpresa Floral ($65.000)', 222, 636, 560, '700', 21);
+      drawFitText('📅 Fecha deseada: 14 de diciembre', 222, 676, 560, '700', 21);
+      drawFitText('🎨 Personalización: Rosa pastel + nombre Valeria', 222, 716, 560, '700', 21);
+
+      // Botón animado Convertir en Proyecto
+      const pulse = converted ? 1 : (1 + Math.sin(localT * 6) * 0.025);
+      ctx.save();
+      ctx.translate(500, 810);
+      ctx.scale(pulse, pulse);
+      rrect(-290, -34, 580, 68, 18);
+      ctx.fillStyle = converted ? '#15803D' : '#B37070';
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 25px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(converted ? '✅ ¡Convertido en Proyecto!' : '✨ Convertir en Proyecto', 0, 2);
+      ctx.restore();
+
+      // Flecha animada central
+      const arrowP = easeOut((localT - 3.3) / 0.8);
+      ctx.save();
+      ctx.globalAlpha = 0.25 + arrowP * 0.75;
+      ctx.fillStyle = '#B37070';
+      ctx.font = '800 72px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('➔', W / 2, 630);
+      ctx.restore();
+
+      // Tarjeta derecha: Proyecto Creado Automáticamente
+      ctx.save();
+      ctx.globalAlpha = 0.35 + arrowP * 0.65;
+      const rx = 1080 + (1 - arrowP) * 40;
+      rrect(rx, 390, 680, 480, 30);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.strokeStyle = converted ? '#15803D' : '#E8C4C4'; ctx.lineWidth = 3; ctx.stroke();
+
+      drawBadgePill(rx + 38, 426, converted ? '✅ PROYECTO ACTIVO EN TALLER' : '📋 PENDIENTE DE CONVERTIR', converted ? '#DCFCE7' : '#F9EBEA', converted ? '#15803D' : '#B37070', converted ? '#86EFAC' : '#E8C4C4');
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 32px Poppins, sans-serif';
+      ctx.fillText('Caja Sorpresa Floral', rx + 38, 526);
+      ctx.fillStyle = '#8D7768';
+      ctx.font = '600 22px Poppins, sans-serif';
+      ctx.fillText('👤 Camila Torres • Cliente guardado automático', rx + 38, 566);
+
+      rrect(rx + 38, 598, 604, 130, 18);
+      ctx.fillStyle = '#ECFDF5'; ctx.fill();
+      ctx.fillStyle = '#065F46';
+      ctx.font = '800 24px Poppins, sans-serif';
+      ctx.fillText('Total: $65.000 • Entrega: 14 Dic', rx + 62, 646);
+      ctx.font = '600 20px Poppins, sans-serif';
+      ctx.fillText('Listo para registrar abonos, insumos y despacho.', rx + 62, 690);
+
+      ctx.fillStyle = '#B37070';
+      ctx.font = '700 22px Poppins, sans-serif';
+      ctx.fillText('⚡ Ahorra tiempo y elimina errores humanos', rx + 38, 800);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // ==========================================
+    // ESCENA 5: STICKER PRO DE PAGOS + SEGURIDAD
+    // ==========================================
+    function drawScene5(localT, t) {
+      drawBackdrop(t, false);
+      const enter = easeOut(localT / 0.9);
+
+      // Izquierda: Sticker Pro real con logos de Nequi, Daviplata y Bre-B
+      const sx = 180 - (1 - enter) * 80;
+      const sy = 110;
+      const sw = 620;
+      const sh = 840;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(92,74,62,0.20)';
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 18;
+      rrect(sx, sy, sw, sh, 38);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+
+      rrect(sx, sy, sw, sh, 38);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#E8C4C4';
+      ctx.stroke();
+
+      // Monograma TM
+      const cx = sx + sw / 2;
+      const mg = ctx.createLinearGradient(cx - 42, sy + 50, cx + 42, sy + 134);
+      mg.addColorStop(0, '#B37070');
+      mg.addColorStop(1, '#D4A5A5');
+      ctx.beginPath();
+      ctx.arc(cx, sy + 92, 42, 0, Math.PI * 2);
+      ctx.fillStyle = mg;
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 30px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TM', cx, sy + 94);
+
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 32px Poppins, sans-serif';
+      ctx.fillText('TM Diseños Creativos', cx, sy + 166);
+      ctx.fillStyle = '#B37070';
+      ctx.font = '800 16px Poppins, sans-serif';
+      ctx.fillText('MEDIOS DE PAGO OFICIALES', cx, sy + 204);
+
+      const pays = [
+        { img: assets.nequi, label: 'NEQUI', val: '312 456 7890', color: '#6D28D9', badge: 'NQ' },
+        { img: assets.daviplata, label: 'DAVIPLATA', val: '312 456 7890', color: '#B45309', badge: 'DP' },
+        { img: assets.brebe, label: 'LLAVE BRE-B', val: '@tmdisenos', color: '#15803D', badge: 'BB' }
+      ];
+
+      pays.forEach((p, idx) => {
+        const py = sy + 248 + idx * 145;
+        rrect(sx + 44, py, sw - 88, 120, 22);
+        ctx.fillStyle = '#FCF9F6'; ctx.fill();
+        ctx.strokeStyle = '#EFE2DA'; ctx.lineWidth = 2; ctx.stroke();
+
+        const bx = sx + 66, by = py + 22, bs = 76;
+        if (p.img) {
+          ctx.save();
+          rrect(bx, by, bs, bs, 18);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.clip();
+          const r = Math.min((bs - 8) / p.img.naturalWidth, (bs - 8) / p.img.naturalHeight);
+          const dw = p.img.naturalWidth * r, dh = p.img.naturalHeight * r;
+          ctx.drawImage(p.img, bx + (bs - dw) / 2, by + (bs - dh) / 2, dw, dh);
+          ctx.restore();
+          rrect(bx, by, bs, bs, 18);
+          ctx.strokeStyle = '#E8DDD5'; ctx.lineWidth = 2; ctx.stroke();
+        } else {
+          rrect(bx, by, bs, bs, 18);
+          ctx.fillStyle = '#F9EBEA'; ctx.fill();
+          ctx.fillStyle = p.color;
+          ctx.font = '800 24px Poppins, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.badge, bx + bs / 2, by + bs / 2 + 2);
+        }
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = p.color;
+        ctx.font = '800 17px Poppins, sans-serif';
+        ctx.fillText(p.label, bx + bs + 24, py + 44);
+        ctx.fillStyle = '#3D2D24';
+        ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(p.val, bx + bs + 24, py + 82);
+      });
+
+      rrect(sx + 44, sy + sh - 122, sw - 88, 80, 20);
+      ctx.fillStyle = '#F9EBEA'; ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '700 19px Poppins, sans-serif';
+      ctx.fillText('Envíanos tu comprobante por WhatsApp ✨', cx, sy + sh - 80);
+
+      // Derecha: Copy de Imagen Pro + Seguridad
+      ctx.save();
+      ctx.globalAlpha = enter;
+      drawBadgePill(900, 175, '04 • IMAGEN PRO Y SEGURIDAD');
+
+      ctx.fillStyle = '#5C4A3E';
+      ctx.font = '800 62px Poppins, sans-serif';
+      drawWrappedText('Cobra como una marca top y protege tus datos', 900, 290, 900, 74, 'left');
+
+      const cards = [
+        ['✨', 'Sticker Pro de Medios de Pago', 'Genera y envía por WhatsApp una tarjeta HD con tus cuentas y logos reales.'],
+        ['🔐', 'PIN de Propietario Cifrado (SHA-256)', 'Bloqueo rápido de pantalla y cierre seguro en equipos compartidos.'],
+        ['💾', 'Copias de Seguridad y Restauración', 'Exporta y restaura todo tu taller en 1 clic con verificación de integridad.']
+      ];
+      cards.forEach((c, i) => {
+        const cp = easeOut((localT - 0.6 - i * 0.45) / 0.6);
+        ctx.save();
+        ctx.globalAlpha = cp;
+        const cy = 500 + i * 145 + (1 - cp) * 20;
+        rrect(900, cy, 880, 122, 24);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#E8C4C4'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#5C4A3E';
+        drawFitText(`${c[0]}  ${c[1]}`, 932, cy + 44, 816, '800', 25);
+        ctx.fillStyle = '#7A6456';
+        ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+        drawWrappedText(c[2], 932, cy + 84, 816, 28, 'left');
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // ==========================================
+    // ESCENA 6: CIERRE EMOCIONAL (40.5 - 48s)
+    // ==========================================
+    function drawScene6(localT, t) {
+      drawBackdrop(t, true);
+      const p1 = easeOut(localT / 1.1);
+      const p2 = easeOut((localT - 1.2) / 1.1);
+      const p3 = easeOut((localT - 2.4) / 1.0);
+
+      ctx.save();
+      ctx.globalAlpha = p1;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#E8C4C4';
+      ctx.font = '700 32px Poppins, sans-serif';
+      ctx.fillText('MENOS ESTRÉS  •  MÁS CREATIVIDAD  •  MÁS GANANCIAS', W / 2, 310 + (1 - p1) * 25);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 96px Poppins, sans-serif';
+      ctx.fillText('Zentra Studio', W / 2, 445 + (1 - p1) * 25);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = p2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#F5EFE6';
+      ctx.font = '500 38px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Tu taller organizado, tu catálogo vendiendo 24/7', W / 2, 540);
+      ctx.fillText('y tus finanzas claras en la palma de tu mano.', W / 2, 594);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = p3;
+      const bw = 640, bh = 86;
+      const bg = ctx.createLinearGradient(W / 2 - bw / 2, 680, W / 2 + bw / 2, 766);
+      bg.addColorStop(0, '#B37070');
+      bg.addColorStop(1, '#D4A5A5');
+      ctx.shadowColor = 'rgba(212,165,165,0.4)';
+      ctx.shadowBlur = 28;
+      rrect(W / 2 - bw / 2, 685, bw, bh, 43);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 30px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ Lista hoy en tu Celular y PC', W / 2, 729);
+
+      ctx.fillStyle = 'rgba(245, 239, 230, 0.72)';
+      ctx.font = '600 22px Poppins, sans-serif';
+      ctx.fillText('Zentra Studio V1.0 • Hecho para talleres que crean magia', W / 2, 855);
+      ctx.restore();
+    }
+
+    function renderFrame(t) {
+      let sc = SCENES[SCENES.length - 1];
+      for (const s of SCENES) {
+        if (t >= s.start && t < s.end) { sc = s; break; }
+      }
+      const localT = Math.max(0, t - sc.start);
+
+      if (sc.id === 0) drawScene1(localT, t);
+      else if (sc.id === 1) drawScene2(localT, t);
+      else if (sc.id === 2) drawScene3(localT, t);
+      else if (sc.id === 3) drawScene4(localT, t);
+      else if (sc.id === 4) drawScene5(localT, t);
+      else drawScene6(localT, t);
+
+      if (isPlaying && sc.id !== lastSpokenScene && localT >= 0.25) {
+        lastSpokenScene = sc.id;
+        playVoiceForScene(sc.id, Math.max(0, localT - 0.25));
+      }
+
+      // Fade sutil de entrada y salida por escena
+      const fadeIn = clamp(localT / 0.45);
+      const fadeOut = sc.id === SCENES.length - 1 ? 1 : clamp((sc.end - t) / 0.35);
+      const alpha = 1 - Math.min(fadeIn, fadeOut);
+      if (alpha > 0.01) {
+        ctx.fillStyle = `rgba(245, 239, 230, ${alpha * 0.75})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Actualizar UI de progreso
+      const pct = clamp(t / TOTAL_DURATION) * 100;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+      document.getElementById('timeLabel').innerText = `${fmt(t)} / ${fmt(TOTAL_DURATION)}`;
+
+      document.querySelectorAll('.scene-pill').forEach((el, idx) => {
+        el.classList.toggle('active', idx === sc.id);
+      });
+    }
+
+    function loop(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+
+      if (isPlaying) {
+        currentTime += dt;
+        if (currentTime >= TOTAL_DURATION) {
+          currentTime = TOTAL_DURATION;
+          renderFrame(currentTime);
+          pausePitch();
+          if (isRecording && activeRecorder && activeRecorder.state === 'recording') {
+            activeRecorder.stop();
+          }
+          return;
+        }
+        renderFrame(currentTime);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function startPitchFromBeginning() {
+      currentTime = 0;
+      playPitch();
+    }
+
+    async function playPitch() {
+      if (currentTime >= TOTAL_DURATION) currentTime = 0;
+      initAudio();
+      await preloadVoiceovers();
+      lastSpokenScene = -1;
+      isPlaying = true;
+      lastTs = null;
+      document.getElementById('playOverlay').classList.add('hidden');
+      document.getElementById('iconPlayPause').innerText = 'pause';
+      document.getElementById('lblPlayPause').innerText = 'Pausar';
+      startMusic();
+      requestAnimationFrame(loop);
+    }
+
+    function pausePitch() {
+      isPlaying = false;
+      stopMusic();
+      stopCurrentVoice();
+      lastSpokenScene = -1;
+      document.getElementById('iconPlayPause').innerText = 'play_arrow';
+      document.getElementById('lblPlayPause').innerText = 'Reproducir';
+    }
+
+    function togglePlay() {
+      if (isPlaying) pausePitch();
+      else playPitch();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      if (masterGain) masterGain.gain.value = isMuted ? 0 : 1.0;
+      document.getElementById('iconMute').innerText = isMuted ? 'volume_off' : 'volume_up';
+    }
+
+    function jumpToScene(idx) {
+      const sc = SCENES[idx];
+      if (!sc) return;
+      currentTime = sc.start + 0.05;
+      lastSpokenScene = -1;
+      stopCurrentVoice();
+      renderFrame(currentTime);
+      if (!isPlaying) playPitch();
+    }
+
+    // API determinística para renderizado MP4 1080p frame-a-frame
+    window.renderPitchAt = function(t) {
+      currentTime = t;
+      renderFrame(t);
+    };
+
+    function seekFromClick(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = clamp((e.clientX - rect.left) / rect.width);
+      currentTime = ratio * TOTAL_DURATION;
+      renderFrame(currentTime);
+    }
+
+    function toggleFullscreen() {
+      const el = document.getElementById('videoFrame');
+      if (!document.fullscreenElement) el.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    // Grabación y descarga directa del video (MP4 o WebM según navegador)
+    let activeRecorder = null;
+    async function exportarVideoPitch() {
+      if (isRecording) return;
+      if (!window.MediaRecorder || !canvas.captureStream) {
+        alert('Tu navegador no soporta grabación directa de video. Usa Chrome o Edge actualizado.');
+        return;
+      }
+
+      isRecording = true;
+      const btn = document.getElementById('btnExportVideo');
+      const lbl = document.getElementById('lblExportBtn');
+      const note = document.getElementById('statusNote');
+      btn.disabled = true;
+      lbl.innerText = 'Grabando 0:48...';
+      note.innerText = '🎬 Grabando el Video Pitch en 1080p con música (48 segundos). Mantén esta pestaña abierta hasta que termine...';
+
+      initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (mediaDest && mediaDest.stream.getAudioTracks().length) {
+        tracks.push(...mediaDest.stream.getAudioTracks());
+      }
+      const combined = new MediaStream(tracks);
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+      const chunks = [];
+      activeRecorder = new MediaRecorder(combined, mimeType ? { mimeType, videoBitsPerSecond: 4500000 } : undefined);
+      activeRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      activeRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Pitch_ZentraStudio.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        isRecording = false;
+        btn.disabled = false;
+        lbl.innerText = 'Descargar Video';
+        note.innerText = `✅ ¡Listo! Se descargó Pitch_ZentraStudio.${ext} en alta definición (1080p) con música.`;
+      };
+
+      currentTime = 0;
+      activeRecorder.start(250);
+      playPitch();
+    }
+
+    // Renderizar primer fotograma de portada al cargar
+    window.addEventListener('load', () => {
+      renderFrame(3.8);
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Zentra Studio • Gestión Integral de Talleres y Proyectos</title>
+  <meta name="description" content="Plataforma especializada para talleres creativos, diseño por encargo, anticipos, tareas y catálogo de creaciones.">
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..700,0..1,0&display=swap" rel="stylesheet">
+  
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+    <meta name="theme-color" content="#F5EFE6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Zentra Studio">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+
+  <!-- CONTENEDOR SHELL (SIMULADOR MÓVIL / ESCRITORIO PC) -->
+  <div class="studio-app-shell" id="studioAppShell">
+
+    <!-- NOTCH / PARLANTE DE TELÉFONO SIMULADO (EN MODO MÓVIL) -->
+    <div class="mobile-device-notch" id="deviceNotch">
+      <div class="mobile-notch-pill"></div>
+    </div>
+
+    <!-- HEADER DE ZENTRA STUDIO -->
+    <header class="studio-header">
+      <div class="header-inner">
+        <div class="header-brand" onclick="location.reload()">
+          <div class="header-logo-badge">🎨</div>
+          <div class="header-titles">
+            <div class="studio-biz-name" id="hdrBizName">TM Diseños Creativos</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-header-icon" onclick="abrirModalPedidosCarrito()" aria-label="Pedidos" title="Pedidos">
+            <span class="material-symbols-outlined">shopping_cart</span>
+            <span class="header-icon-badge" id="badgeHeroPedidos" style="display:none;">0</span>
+          </button>
+          <button type="button" class="btn-header-icon" onclick="abrirModalConfigPerfil()" aria-label="Configuración" title="Configuración">
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="studio-container">
+
+      <!-- HERO PRINCIPAL DE TM DISEÑOS CREATIVOS -->
+      <div class="studio-hero">
+        <div class="hero-content">
+          <h1 class="hero-biz-title" id="heroBizTitle">TM Diseños Creativos</h1>
+          <p class="hero-biz-desc">Control integral de pedidos, anticipos, diseño digital, insumos y entregas a tiempo</p>
+        </div>
+
+        <!-- BOTÓN CONMUTADOR DE VISTA EN EL HERO (SOLO EN MODO DESARROLLADOR) -->
+        <div id="devModeHeroSwitcher" class="dev-hero-switcher" style="display:none;">
+          <div class="dev-switcher-pill">
+            <div class="dev-label">
+              <span class="material-symbols-outlined" style="font-size:14px;">terminal</span>
+              <span>MODO DEV</span>
+            </div>
+            <div class="dev-toggle-group">
+              <button type="button" id="btnToggleMobile" class="btn-dev-toggle active" onclick="cambiarModoDispositivo('mobile')" title="Simular pantalla de teléfono móvil (420px)">
+                <span class="material-symbols-outlined" style="font-size:16px;">smartphone</span>
+                <span>Móvil</span>
+              </button>
+              <button type="button" id="btnTogglePC" class="btn-dev-toggle" onclick="cambiarModoDispositivo('pc')" title="Vista amplia para computador">
+                <span class="material-symbols-outlined" style="font-size:16px;">desktop_windows</span>
+                <span>PC</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- COCKPIT DE MÉTRICAS ORIGINAL DE TM DISEÑOS (MATRIZ 2x2 - SIN GANANCIA EN DASHBOARD) -->
+      <div class="cockpit-grid-tm">
+        <!-- 1. INGRESOS DEL DÍA -->
+        <div class="metric-card-tm">
+          <div class="metric-icon-tm" style="background:#DCFCE7; color:#15803D;">💰</div>
+          <div class="metric-info-tm">
+            <div class="metric-val-tm" id="valIngresosDia">$0</div>
+            <div class="metric-label-tm">Ingresos del Día</div>
+            <div class="metric-sub-tm" id="subIngresosDia">Abonos y cobros hoy</div>
+          </div>
+        </div>
+
+        <!-- 2. GASTOS DEL DÍA -->
+        <div class="metric-card-tm">
+          <div class="metric-icon-tm" style="background:#FEE2E2; color:#B91C1C;">💸</div>
+          <div class="metric-info-tm">
+            <div class="metric-val-tm" id="valGastosDia">$0</div>
+            <div class="metric-label-tm">Gastos del Día</div>
+            <div class="metric-sub-tm" id="subGastosDia">Insumos y salidas hoy</div>
+          </div>
+        </div>
+
+        <!-- 3. PROYECTOS EN TALLER -->
+        <div class="metric-card-tm">
+          <div class="metric-icon-tm" style="background:#FDF4FF; color:#A21CAF;">✂️</div>
+          <div class="metric-info-tm">
+            <div class="metric-val-tm" id="valProyectosActivos">0</div>
+            <div class="metric-label-tm">Proyectos en Taller</div>
+            <div class="metric-sub-tm">En diseño o fabricación</div>
+          </div>
+        </div>
+
+        <!-- 4. PEDIDOS PRONTO A VENCER -->
+        <div class="metric-card-tm" style="cursor:pointer;" onclick="filtrarProntoVencer()" title="Toca para ver pedidos pronto a vencer (≤ 3 días)">
+          <div class="metric-icon-tm" style="background:#FEF3C7; color:#B45309;">⚠️</div>
+          <div class="metric-info-tm">
+            <div class="metric-val-tm" id="valProntoVencerCockpit" style="color:#B45309;">0</div>
+            <div class="metric-label-tm">Pronto a Vencer</div>
+            <div class="metric-sub-tm">Plazo ≤ 3 días o vencido</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCIONES PRINCIPALES DEL TALLER (DISEÑO ORIGINAL TM) -->
+      <div class="tm-actions-block">
+        <!-- BOTÓN PRINCIPAL GRANDE -->
+        <button type="button" class="btn-tm-primary" onclick="abrirModalNuevoProyecto()">
+          <span class="material-symbols-outlined" style="font-size:24px;">add_circle</span>
+          <span>+ NUEVO PROYECTO / ENCARGO</span>
+        </button>
+
+        <!-- BOTÓN DE ALERTA: PEDIDOS PRONTO A VENCER -->
+        <button type="button" class="btn-tm-urgent" id="btnAlertProntoVencer" onclick="filtrarProntoVencer()">
+          <span class="material-symbols-outlined" style="font-size:20px; color:#B45309;">warning</span>
+          <span>⚠️ PEDIDOS PRONTO A VENCER (<b id="badgeProntoVencer">0</b>)</span>
+        </button>
+
+        <!-- CUADRÍCULA DE ACCIONES SECUNDARIAS (2×2 EN MÓVIL, 4×1 EN PC) -->
+        <div class="tm-secondary-actions">
+          <button type="button" class="btn-tm-sub" onclick="abrirModalControlCaja('efectivo')" title="Apertura y arqueo de Caja Principal en Efectivo">
+            <span class="material-symbols-outlined" style="font-size:18px; color:#15803D;">payments</span>
+            <span>Caja: <b id="lblCajaQuickBadge" style="color:var(--danger);">Cerrada</b></span>
+          </button>
+
+          <button type="button" class="btn-tm-sub" onclick="abrirModalTareas()" title="Ver y gestionar todas las tareas">
+            <span class="material-symbols-outlined" style="font-size:18px; color:var(--primary);">task_alt</span>
+            <span>Tareas (<b id="badgeTareasContador">0</b>)</span>
+          </button>
+
+          <button type="button" class="btn-tm-sub" onclick="abrirModalMovimientoCaja('gasto')" title="Registrar un gasto del taller">
+            <span class="material-symbols-outlined" style="font-size:18px; color:#B45309;">receipt_long</span>
+            <span>Gasto</span>
+          </button>
+
+          <button type="button" class="btn-tm-sub" onclick="compartirCatalogoOnline()" title="Abrir y copiar enlace del catálogo público">
+            <span class="material-symbols-outlined" style="font-size:18px; color:#1D4ED8;">storefront</span>
+            <span>Catálogo Web</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARRUSEL DE TAREAS PENDIENTES EN PANTALLA PRINCIPAL (2 POR VISTA) -->
+      <div class="tasks-carousel-card" id="tasksCarouselCard" onmouseenter="pausarCarruselTareas(true)" onmouseleave="pausarCarruselTareas(false)">
+        <div class="tasks-carousel-header">
+          <div class="tasks-carousel-title">
+            <span class="material-symbols-outlined" style="font-size:17px; color:var(--primary);">checklist</span>
+            <span>Tareas Pendientes</span>
+            <span class="tasks-carousel-badge" id="lblCarouselTareasCount">0</span>
+          </div>
+          <div class="tasks-carousel-controls">
+            <button type="button" class="tasks-carousel-nav-btn" id="btnCarouselPrev" onclick="moverCarruselTareas(-1)" style="display:none;" aria-label="Anterior" title="Anteriores">‹</button>
+            <button type="button" class="tasks-carousel-nav-btn" id="btnCarouselNext" onclick="moverCarruselTareas(1)" style="display:none;" aria-label="Siguiente" title="Siguientes">›</button>
+            <button type="button" class="tasks-carousel-add-btn" onclick="abrirModalTareas()">+ Tarea</button>
+          </div>
+        </div>
+        <div id="tasksCarouselViewport">
+          <!-- Inyectado dinámicamente -->
+        </div>
+        <div class="tasks-carousel-dots" id="tasksCarouselDots" style="display:none;"></div>
+      </div>
+
+      <!-- PESTAÑAS DE VISTA -->
+      <div class="studio-tabs">
+        <button class="studio-tab-btn active" id="tabProyectos" onclick="cambiarVistaStudio('proyectos')">
+          <span class="material-symbols-outlined" style="font-size:18px;">design_services</span>
+          <span>Proyectos</span>
+        </button>
+        <button class="studio-tab-btn" id="tabCatalogo" onclick="cambiarVistaStudio('catalogo')">
+          <span class="material-symbols-outlined" style="font-size:18px;">category</span>
+          <span>Catálogo</span>
+        </button>
+        <button class="studio-tab-btn" id="tabClientes" onclick="cambiarVistaStudio('clientes')">
+          <span class="material-symbols-outlined" style="font-size:18px;">group</span>
+          <span>Clientes</span>
+        </button>
+        <button class="studio-tab-btn" id="tabFinanzas" onclick="cambiarVistaStudio('finanzas')">
+          <span class="material-symbols-outlined" style="font-size:18px;">payments</span>
+          <span>Flujo de Caja</span>
+        </button>
+      </div>
+
+      <!-- VISTA: PROYECTOS -->
+      <section id="secProyectos">
+        <div class="projects-filter-bar">
+          <div class="search-input-box">
+            <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">search</span>
+            <input type="text" id="inpBuscarProyectos" placeholder="Buscar por cliente, temática o detalle..." oninput="filtrarProyectos()">
+          </div>
+          
+          <select id="selFiltroEstado" onchange="filtrarProyectos()" style="background:#FFFFFF; border:1.5px solid var(--border); border-radius:14px; padding:8px 12px; font-size:12.5px; font-weight:700; color:var(--text); outline:none;">
+            <option value="todos">Todos los Estados</option>
+            <option value="activos" selected>Solo Activos en Taller</option>
+            <option value="pronto_vencer">⚠️ Pronto a Vencer (≤ 3 días)</option>
+            <option value="cotizado">Cotizados</option>
+            <option value="anticipo_recibido">Con Anticipo</option>
+            <option value="en_diseno">En Diseño</option>
+            <option value="en_produccion">En Fabricación</option>
+            <option value="listo_entrega">Listos para Entrega</option>
+            <option value="despachado">🛵 Despachados</option>
+            <option value="entregado">Entregados</option>
+          </select>
+        </div>
+
+        <div class="projects-grid" id="gridProyectos">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </section>
+
+      <!-- VISTA: CATÁLOGO -->
+      <section id="secCatalogo" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div style="font-size:14.5px; font-weight:800;">Catálogo</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-quick-action" onclick="abrirModalCompartirCatalogo()" title="Compartir catálogo por WhatsApp o enlace">
+              <span class="material-symbols-outlined" style="font-size:16px;">share</span>
+              <span>Compartir</span>
+            </button>
+            <button type="button" class="btn-quick-action primary" onclick="abrirModalNuevoItemCatalogo()">
+              <span>+ Agregar Ítem</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="projects-filter-bar" style="margin-bottom:12px;">
+          <div class="search-input-box">
+            <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">search</span>
+            <input type="text" id="inpBuscarCatalogo" placeholder="Buscar producto o categoría..." oninput="renderizarCatalogo()">
+          </div>
+          <select id="selFiltroCatCatalogo" onchange="renderizarCatalogo()" style="background:#FFFFFF; border:1.5px solid var(--border); border-radius:14px; padding:8px 12px; font-size:12.5px; font-weight:700; color:var(--text); outline:none;">
+            <option value="todos">Todas las categorías</option>
+          </select>
+        </div>
+
+        <div class="projects-grid" id="gridCatalogoStudio">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </section>
+
+      <!-- VISTA: CLIENTES -->
+      <section id="secClientes" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-size:15px; font-weight:800;">Directorio de Clientes de Taller</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Gestiona contactos y pedidos frecuentes</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <!-- BOTÓN EXCLUSIVO MÓVIL: CONTACTOS DEL TELÉFONO -->
+            <button type="button" class="btn-quick-action mobile-only-action" onclick="importarContactoCelular()" title="Agregar cliente desde los contactos del celular">
+              <span class="material-symbols-outlined" style="font-size:16px;">contact_phone</span>
+              <span>📱 Desde Contactos</span>
+            </button>
+            <!-- BOTÓN CREAR CLIENTE (PC Y MÓVIL) -->
+            <button type="button" class="btn-quick-action primary" onclick="abrirModalNuevoCliente()" title="Crear nuevo cliente manualmente">
+              <span class="material-symbols-outlined" style="font-size:16px;">person_add</span>
+              <span>👤 + Crear Cliente</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-input-box" style="margin-bottom:14px;">
+          <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">search</span>
+          <input type="text" id="inpBuscarClientes" placeholder="Buscar cliente por nombre o teléfono..." oninput="renderizarClientes()">
+        </div>
+
+        <div class="projects-grid" id="gridClientesStudio">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </section>
+
+      <!-- VISTA: FINANZAS (DONDE SÍ SE MUESTRAN GANANCIAS Y FLUJO DE CAJA) -->
+      <section id="secFinanzas" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-size:15px; font-weight:800;">Flujo de Caja & Finanzas del Taller</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Análisis de rentabilidad, ingresos, gastos y utilidad real</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-quick-action" onclick="abrirModalControlCaja('efectivo')">
+              <span class="material-symbols-outlined" style="font-size:16px;">point_of_sale</span>
+              <span>💵 Control de Caja</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FILTRO DE PERÍODO FINANCIERO -->
+        <div style="display:flex; gap:6px; margin-bottom:14px; overflow-x:auto;">
+          <button type="button" class="ficha-step-btn active" id="btnFinPeriodoHoy" onclick="cambiarPeriodoFinanzas('hoy')">📅 Hoy</button>
+          <button type="button" class="ficha-step-btn" id="btnFinPeriodoSemana" onclick="cambiarPeriodoFinanzas('semana')">📆 Esta Semana</button>
+          <button type="button" class="ficha-step-btn" id="btnFinPeriodoMes" onclick="cambiarPeriodoFinanzas('mes')">🗓️ Este Mes</button>
+          <button type="button" class="ficha-step-btn" id="btnFinPeriodoTodo" onclick="cambiarPeriodoFinanzas('todo')">♾️ Todo</button>
+        </div>
+
+        <!-- TARJETAS DE RENTABILIDAD FINANCIERA (CON GANANCIA REAL NETA) -->
+        <div class="cockpit-grid-tm" style="margin-bottom:18px;">
+          <div class="metric-card-tm">
+            <div class="metric-icon-tm" style="background:#DCFCE7; color:#15803D;">💰</div>
+            <div class="metric-info-tm">
+              <div class="metric-val-tm" id="finValIngresos">$0</div>
+              <div class="metric-label-tm">Total Ingresos</div>
+              <div class="metric-sub-tm">Abonos y cobros</div>
+            </div>
+          </div>
+
+          <div class="metric-card-tm">
+            <div class="metric-icon-tm" style="background:#FEE2E2; color:#B91C1C;">💸</div>
+            <div class="metric-info-tm">
+              <div class="metric-val-tm" id="finValGastos">$0</div>
+              <div class="metric-label-tm">Total Gastos</div>
+              <div class="metric-sub-tm">Compras e insumos</div>
+            </div>
+          </div>
+
+          <div class="metric-card-tm highlight-profit">
+            <div class="metric-icon-tm" style="background:#FEF3C7; color:#B45309;">✨</div>
+            <div class="metric-info-tm">
+              <div class="metric-val-tm" id="finValGananciaReal" style="color:var(--success);">$0</div>
+              <div class="metric-label-tm">Ganancia Real Neta</div>
+              <div class="metric-sub-tm" id="finLblMargen">Margen positivo</div>
+            </div>
+          </div>
+
+          <div class="metric-card-tm">
+            <div class="metric-icon-tm" style="background:#E0E7FF; color:#4338CA;">💳</div>
+            <div class="metric-info-tm">
+              <div class="metric-val-tm" id="finValEfectivoDigital">$0</div>
+              <div class="metric-label-tm">Efectivo vs Digital</div>
+              <div class="metric-sub-tm" id="finSubEfectivoDigital">Distribución medios</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">Movimientos Históricos del Período:</div>
+        <div id="listaFinanzasStudio">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </section>
+
+    </main>
+
+  </div> <!-- /studio-app-shell -->
+
+  <!-- MODAL: NUEVO / EDITAR PROYECTO -->
+  <div class="modal-overlay" id="modalProyecto">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="lblModalProyectoTitle">Nuevo Encargo de Taller</div>
+        <button class="modal-close" onclick="cerrarModalProyecto()">✕</button>
+      </div>
+
+      <form id="formProyecto" onsubmit="event.preventDefault(); guardarProyecto();">
+        <input type="hidden" id="projIdHidden">
+
+        <div class="form-group">
+          <label>Nombre del Cliente *</label>
+          <input type="text" id="projClienteInp" placeholder="Ej: Marcela Gómez" required>
+        </div>
+
+        <div class="form-group">
+          <label>WhatsApp / Celular *</label>
+          <input type="tel" id="projTelefonoInp" placeholder="Ej: 312 456 7890" required>
+        </div>
+
+        <div class="form-group">
+          <label>Descripción del Trabajo / Temática *</label>
+          <input type="text" id="projTituloInp" placeholder="Ej: Cake Topper Shaker Safari con luz LED" required>
+        </div>
+
+        <div class="form-group">
+          <label>Detalles o Especificaciones de Diseño</label>
+          <textarea id="projDetallesInp" rows="2" placeholder="Colores, nombre del festejado, medidas, etc."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Valor Total Acordado (COP) *</label>
+            <input type="number" id="projValorTotalInp" placeholder="35000" min="0" oninput="calcularSaldoProyecto()" required>
+          </div>
+
+          <div class="form-group">
+            <label>Anticipo / Abono Recibido</label>
+            <input type="number" id="projAnticipoInp" placeholder="20000" min="0" oninput="calcularSaldoProyecto()">
+          </div>
+        </div>
+
+        <div style="background:#FAF5EF; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px; font-size:12.5px; font-weight:700; display:flex; justify-content:space-between;">
+          <span>Saldo Pendiente por Cobrar:</span>
+          <span style="color:var(--primary); font-size:14px;" id="lblSaldoCalculado">$0 COP</span>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Medio de Pago del Anticipo</label>
+            <select id="projMedioPagoSel">
+              <option value="Nequi">🟣 Nequi</option>
+              <option value="Bre-Be">🟢 Bre-Be</option>
+              <option value="Bancolombia">🔵 Bancolombia</option>
+              <option value="Daviplata">🟡 Daviplata</option>
+              <option value="Efectivo">💵 Efectivo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Fecha Prometida de Entrega *</label>
+            <input type="date" id="projFechaEntregaInp" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Estado Inicial en el Taller</label>
+          <select id="projEstadoSel">
+            <option value="anticipo_recibido">🟡 Anticipo Recibido</option>
+            <option value="en_diseno">🎨 En Diseño Digital</option>
+            <option value="en_produccion">✂️ En Fabricación / Armado</option>
+            <option value="listo_entrega">📦 Listo para Entregar</option>
+            <option value="cotizado">📝 Solo Cotización (Sin Anticipo)</option>
+            <option value="entregado">✅ Entregado y Liquidado</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-submit-modal">
+          <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+          <span>Guardar Encargo</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAREAS DE TALLER -->
+  <div class="modal-overlay" id="modalTareas">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📋 Tareas y Pendientes del Taller</div>
+        <button class="modal-close" onclick="cerrarModalTareas()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="inpNuevaTarea" placeholder="Ej: Comprar acetato y cartulina dorada..." style="flex:1; padding:9px 12px; border-radius:12px; border:1.5px solid var(--border); font-size:12.5px;">
+        <button type="button" onclick="agregarTareaTaller()" class="btn-quick-action primary" style="padding:9px 14px;">
+          <span>+ Agregar</span>
+        </button>
+      </div>
+
+      <div id="listaTareasTaller" style="max-height:300px; overflow-y:auto;">
+        <!-- Inyectado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR GASTO DE TALLER -->
+  <div class="modal-overlay" id="modalGasto">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">💸 Registrar Compra o Gasto de Taller</div>
+        <button class="modal-close" onclick="cerrarModalGasto()">✕</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); guardarGastoTaller();">
+        <div class="form-group">
+          <label>Concepto o Material Comprado *</label>
+          <input type="text" id="gastoConceptoInp" placeholder="Ej: Vinilos adhesivos, acetato, silicona" required>
+        </div>
+
+        <div class="form-group">
+          <label>Valor del Gasto (COP) *</label>
+          <input type="number" id="gastoValorInp" placeholder="25000" min="1" required>
+        </div>
+
+        <div class="form-group">
+          <label>Medio de Pago</label>
+          <select id="gastoMedioPagoSel">
+            <option value="Efectivo">💵 Efectivo de Caja</option>
+            <option value="Nequi">🟣 Nequi</option>
+            <option value="Bancolombia">🔵 Bancolombia</option>
+            <option value="Daviplata">🟡 Daviplata</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-submit-modal">
+          <span>Registrar Salida de Dinero</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ÍTEM DE CATÁLOGO / CREACIÓN -->
+  <div class="modal-overlay" id="modalItemCatalogo">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="lblModalCatTitle">✨ Nueva Creación / Producto</div>
+        <button class="modal-close" onclick="cerrarModalNuevoItemCatalogo()">✕</button>
+      </div>
+
+      <form id="formItemCatalogo" onsubmit="event.preventDefault(); guardarNuevoItemCatalogo();">
+        <input type="hidden" id="catItemIdHidden">
+
+        <div class="form-group">
+          <label>Nombre del Producto o Creación *</label>
+          <input type="text" id="catItemNameInp" placeholder="Ej: Agenda Personalizada 2026, Cuadro Floral" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Categoría</label>
+            <input type="text" id="catItemCatInp" placeholder="Ej: Papelería, Decoración, Detalles" list="listaCategoriasSugeridas">
+            <datalist id="listaCategoriasSugeridas">
+              <option value="Papelería Creativa">
+              <option value="Cajas & Empaques">
+              <option value="Decoración de Fiestas">
+              <option value="Sublimación & Vinilo">
+              <option value="Detalles & Regalos">
+              <option value="Diseño Digital">
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label>Precio de Venta (COP) *</label>
+            <input type="number" id="catItemPriceInp" placeholder="45000" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>⏱️ Tiempo de Elaboración</label>
+            <input type="text" id="catItemPrepInp" placeholder="Ej: 3 días hábiles">
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:6px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; font-weight:700; color:var(--text); margin:0;">
+              <input type="checkbox" id="catItemVisibleChk" checked style="width:17px; height:17px; accent-color:var(--primary);">
+              <span>Visible en Catálogo Web</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Descripción / Materiales / Personalización</label>
+          <textarea id="catItemDescInp" placeholder="Tamaño, acabados, colores personalizables..." rows="2" style="width:100%; padding:9px 12px; border-radius:12px; border:1.5px solid var(--border); font-size:12.5px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>📷 Fotos del Producto (Hasta 3 — Galería o Cámara)</label>
+          <input type="file" id="catPhotoFile0" accept="image/*" style="display:none;" onchange="procesarFotoCatalogoSlot(0, event)">
+          <input type="file" id="catPhotoFile1" accept="image/*" style="display:none;" onchange="procesarFotoCatalogoSlot(1, event)">
+          <input type="file" id="catPhotoFile2" accept="image/*" style="display:none;" onchange="procesarFotoCatalogoSlot(2, event)">
+          <div class="cat-photo-slots">
+            <div class="cat-photo-slot" id="catSlotBox0" onclick="document.getElementById('catPhotoFile0').click()">
+              <span class="material-symbols-outlined" style="font-size:22px; color:var(--primary);">add_a_photo</span>
+              <span>Principal</span>
+            </div>
+            <div class="cat-photo-slot" id="catSlotBox1" onclick="document.getElementById('catPhotoFile1').click()">
+              <span class="material-symbols-outlined" style="font-size:20px;">add_photo_alternate</span>
+              <span>Foto 2</span>
+            </div>
+            <div class="cat-photo-slot" id="catSlotBox2" onclick="document.getElementById('catPhotoFile2').click()">
+              <span class="material-symbols-outlined" style="font-size:20px;">add_photo_alternate</span>
+              <span>Foto 3</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label style="font-size:11px; color:var(--text-muted);">O pegar URL de imagen (Opcional)</label>
+          <input type="url" id="catItemPhotoInp" placeholder="https://ejemplo.com/foto.jpg">
+        </div>
+
+        <button type="submit" class="btn-submit-modal">
+          <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+          <span>Guardar en Catálogo</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPARTIR CATÁLOGO EN LÍNEA -->
+  <div class="modal-overlay" id="modalCompartirCatalogo">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title">📲 Compartir Catálogo</div>
+        <button class="modal-close" onclick="cerrarModalCompartirCatalogo()">✕</button>
+      </div>
+
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        Envía tu catálogo interactivo a tus clientes para que elijan productos y te hagan pedidos directo por WhatsApp.
+      </div>
+
+      <div style="background:#FAF5EF; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); margin-bottom:4px;">ENLACE DE TU CATÁLOGO</div>
+        <div id="lblUrlCatalogoCompartir" style="font-size:11.5px; font-weight:700; color:var(--text); word-break:break-all;">—</div>
+        <div id="lblAvisoLocalhostCat" style="display:none; font-size:11px; color:#B45309; margin-top:6px;">
+          ⚠️ Estás en modo local (localhost). Para compartir a otros celulares, despliega en Vercel.
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn-submit-modal" onclick="enviarCatalogoPorWhatsApp()" style="background:linear-gradient(135deg, #16A34A 0%, #15803D 100%);">
+          <span class="material-symbols-outlined" style="font-size:18px;">send</span>
+          <span>💬 Enviar Catálogo por WhatsApp</span>
+        </button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-tm-sub" onclick="copiarEnlaceCatalogo()" style="justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:16px;">content_copy</span>
+            <span>Copiar Enlace</span>
+          </button>
+          <button type="button" class="btn-tm-sub" onclick="abrirVistaPreviaCatalogo()" style="justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
+            <span>Ver Landing</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN MINIMALISTA DEL TALLER -->
+  <div class="modal-overlay" id="modalConfigPerfil">
+    <div class="modal-box ficha-modal-box" style="max-width:460px;">
+      <div class="ficha-sticky-top">
+        <div class="modal-header">
+          <div class="modal-title">⚙️ Configuración</div>
+          <button class="modal-close" onclick="cerrarModalConfigPerfil()">✕</button>
+        </div>
+
+        <div class="config-tabs">
+          <button type="button" class="config-tab-btn active" id="btnTabConfigTaller" onclick="cambiarTabConfig('taller')">
+            <span class="material-symbols-outlined" style="font-size:16px;">storefront</span>
+            <span>Taller</span>
+          </button>
+          <button type="button" class="config-tab-btn" id="btnTabConfigNube" onclick="cambiarTabConfig('nube')">
+            <span class="material-symbols-outlined" style="font-size:16px;">cloud_sync</span>
+            <span>Nube</span>
+          </button>
+          <button type="button" class="config-tab-btn" id="btnTabConfigSeguridad" onclick="cambiarTabConfig('seguridad')">
+            <span class="material-symbols-outlined" style="font-size:16px;">shield</span>
+            <span>Seguridad</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ficha-scroll-body" id="configScrollBody">
+        <!-- TAB 1: TALLER Y MEDIOS DE PAGO -->
+        <div id="tabContentConfigTaller">
+          <form onsubmit="event.preventDefault(); guardarConfigPerfil();">
+            <div class="form-group">
+              <label>Nombre del Negocio *</label>
+              <input type="text" id="confBizNameInp" placeholder="Ej: TM Diseños Creativos" required>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Propietaria *</label>
+                <input type="text" id="confOwnerInp" placeholder="Ej: Tatiana Marín" required>
+              </div>
+              <div class="form-group">
+                <label>WhatsApp *</label>
+                <input type="tel" id="confPhoneInp" placeholder="312 456 7890" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Instagram del Taller (URL)</label>
+              <input type="url" id="confInstagramInp" placeholder="https://www.instagram.com/tu_taller">
+            </div>
+
+            <div class="form-group">
+              <label>Bienvenida del Catálogo Web</label>
+              <textarea id="confWelcomeInp" rows="3" placeholder="Mensaje de bienvenida para tus clientes en el catálogo..."></textarea>
+            </div>
+
+            <div style="font-size:11.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin:12px 0 8px;">
+              Medios de Pago
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Nequi</label>
+                <input type="text" id="confNequiInp" placeholder="312 456 7890">
+              </div>
+              <div class="form-group">
+                <label>Daviplata</label>
+                <input type="text" id="confDaviplataInp" placeholder="312 456 7890">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Bancolombia</label>
+                <input type="text" id="confBancolombiaInp" placeholder="Ahorros 123-456789-00">
+              </div>
+              <div class="form-group">
+                <label>Llave Bre-B</label>
+                <input type="text" id="confBrebeInp" placeholder="Llave celular / cédula">
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+              <button type="submit" class="btn-submit-modal">
+                <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+                <span>Guardar Cambios</span>
+              </button>
+              <button type="button" class="config-row-btn primary-soft" onclick="abrirModalStickerPagos()">
+                <span class="config-row-left">
+                  <span class="material-symbols-outlined" style="font-size:18px;">style</span>
+                  <span>Enviar Medios de Pago (Sticker Pro)</span>
+                </span>
+                <span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 2: SINCRONIZACIÓN EN LA NUBE Y COPIAS DE SEGURIDAD -->
+        <div id="tabContentConfigNube" style="display:none;">
+          <div class="config-card-minimal">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-size:12.5px; font-weight:800; color:var(--text);">Sincronización Cloud</div>
+                <div style="font-size:11px; color:var(--text-muted);" id="syncText">Sincronizado</div>
+              </div>
+              <button type="button" class="btn-tm-primary" id="btnSyncCloud" onclick="sincronizarConNube()" style="width:auto; padding:8px 14px; font-size:12px;">
+                <span class="material-symbols-outlined" style="font-size:16px;">cloud_sync</span>
+                <span>Sincronizar</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
+            <span style="font-size:11.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px;">Copias de Seguridad</span>
+            <span id="lblUltimoBackupBadge" style="font-size:10.5px; font-weight:700; color:var(--text-muted); background:#FAF5EF; border:1px solid var(--border); padding:2px 8px; border-radius:10px;">Sin respaldo aún</span>
+          </div>
+
+          <input type="file" id="inpBackupFile" accept=".json,application/json" style="display:none;" onchange="seleccionarArchivoBackup(event)">
+
+          <div class="config-row-list">
+            <button type="button" class="config-row-btn" onclick="descargarBackupStudio()">
+              <span class="config-row-left">
+                <span class="material-symbols-outlined" style="font-size:18px; color:var(--primary);">download</span>
+                <span>Descargar backup (.json)</span>
+              </span>
+              <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">chevron_right</span>
+            </button>
+
+            <button type="button" class="config-row-btn" onclick="compartirBackupStudio()">
+              <span class="config-row-left">
+                <span class="material-symbols-outlined" style="font-size:18px; color:var(--primary);">share</span>
+                <span>Compartir backup</span>
+              </span>
+              <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">chevron_right</span>
+            </button>
+
+            <button type="button" class="config-row-btn" onclick="document.getElementById('inpBackupFile').click()">
+              <span class="config-row-left">
+                <span class="material-symbols-outlined" style="font-size:18px; color:var(--primary);">upload_file</span>
+                <span>Restaurar copia (.json)</span>
+              </span>
+              <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">chevron_right</span>
+            </button>
+
+            <button type="button" id="btnDeshacerRestauracion" class="config-row-btn" onclick="deshacerUltimaRestauracion()" style="display:none; border-color:#F59E0B; color:#B45309; background:#FFFBEB;">
+              <span class="config-row-left">
+                <span class="material-symbols-outlined" style="font-size:18px;">undo</span>
+                <span>Deshacer última restauración</span>
+              </span>
+              <span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: SEGURIDAD Y ACCESO -->
+        <div id="tabContentConfigSeguridad" style="display:none;">
+          <div class="config-card-minimal" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:12.5px; font-weight:800; color:var(--text);">Acceso con PIN</div>
+              <div style="font-size:11px; color:var(--text-muted);">Protección cifrada SHA-256</div>
+            </div>
+            <span id="lblPinStatusBadge" style="font-size:10.5px; font-weight:700; color:#B45309; background:#FEF3C7; padding:3px 9px; border-radius:10px;">Sin PIN activo</span>
+          </div>
+
+          <div class="config-row-list">
+            <button type="button" class="config-row-btn" onclick="abrirModalConfigPin()">
+              <span class="config-row-left">
+                <span class="material-symbols-outlined" style="font-size:18px; color:var(--primary);">pin</span>
+                <span id="lblBtnConfigPin">Activar PIN</span>
+              </span>
+              <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">chevron_right</span>
+            </button>
+
+            <button type="button" id="btnBloquearAhora" class="config-row-btn" onclick="bloquearPantallaStudio()" style="display:none;">
+              <span class="config-row-left">
+                <span class="material-symbols-outlined" style="font-size:18px; color:var(--primary);">lock</span>
+                <span>Bloquear pantalla ahora</span>
+              </span>
+              <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">chevron_right</span>
+            </button>
+
+            <button type="button" class="config-row-btn danger" onclick="cerrarSesionYLimpiarLocal()">
+              <span class="config-row-left">
+                <span class="material-symbols-outlined" style="font-size:18px;">logout</span>
+                <span>Cerrar sesión y limpiar datos locales</span>
+              </span>
+              <span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISTA PREVIA Y CONFIRMACIÓN DE RESTAURACIÓN DE BACKUP -->
+  <div class="modal-overlay" id="modalRestaurarBackup">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-header">
+        <div class="modal-title">📂 Confirmar Restauración</div>
+        <button class="modal-close" onclick="cerrarModalRestaurarBackup()">✕</button>
+      </div>
+
+      <div id="backupPreviewBox" style="background:#FAF5EF; border:1px solid var(--border); border-radius:14px; padding:12px; font-size:12px; margin-bottom:14px;">
+        <!-- Inyectado dinámicamente -->
+      </div>
+
+      <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:12px; padding:10px 12px; font-size:11.5px; color:#92400E; margin-bottom:14px;">
+        ⚠️ Al restaurar se reemplazarán los datos actuales de este taller. Guardaremos una copia temporal automática por si necesitas deshacer.
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-tm-sub" onclick="cerrarModalRestaurarBackup()" style="flex:1; justify-content:center;">
+          <span>Cancelar</span>
+        </button>
+        <button type="button" class="btn-submit-modal" onclick="confirmarRestauracionBackup()" style="flex:1.4;">
+          <span class="material-symbols-outlined" style="font-size:18px;">restore</span>
+          <span>Restaurar Ahora</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR / CAMBIAR PIN DE PROPIETARIO -->
+  <div class="modal-overlay" id="modalConfigPin">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-header">
+        <div class="modal-title">🔐 PIN de Acceso del Taller</div>
+        <button class="modal-close" onclick="cerrarModalConfigPin()">✕</button>
+      </div>
+
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        Protege el acceso a tus proyectos, clientes y finanzas con un PIN de 4 a 6 dígitos. Se guarda cifrado (SHA-256).
+      </div>
+
+      <form onsubmit="event.preventDefault(); guardarPinSeguridad();">
+        <div class="form-group" id="grpPinActual" style="display:none;">
+          <label>PIN Actual *</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="inpPinActual" placeholder="Ingresa tu PIN actual">
+        </div>
+
+        <div class="form-group">
+          <label>Nuevo PIN (4 a 6 dígitos) *</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="inpPinNuevo" placeholder="Ej: 2468" required>
+        </div>
+
+        <div class="form-group">
+          <label>Confirmar Nuevo PIN *</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="inpPinConfirmar" placeholder="Repite el PIN" required>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          <button type="submit" class="btn-submit-modal">
+            <span class="material-symbols-outlined" style="font-size:18px;">verified_user</span>
+            <span>Guardar PIN de Seguridad</span>
+          </button>
+          <button type="button" id="btnQuitarPin" class="btn-tm-sub" onclick="quitarPinSeguridad()" style="display:none; justify-content:center; color:var(--danger); border-color:var(--danger-soft);">
+            <span>Desactivar PIN de Acceso</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE BLOQUEO POR PIN -->
+  <div class="modal-overlay" id="pinLockOverlay" style="z-index:9999; background:rgba(61, 45, 36, 0.88); backdrop-filter:blur(8px);">
+    <div class="modal-box" style="max-width:360px; text-align:center;">
+      <div style="width:56px; height:56px; margin:0 auto 10px; border-radius:18px; background:linear-gradient(135deg, #B37070 0%, #D4A5A5 100%); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 6px 16px rgba(179,112,112,0.32);">
+        🔒
+      </div>
+      <div class="modal-title" id="lblLockBizName" style="margin-bottom:4px;">Zentra Studio</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+        Ingresa tu PIN de propietario para continuar
+      </div>
+
+      <form onsubmit="event.preventDefault(); validarDesbloqueoPin();">
+        <div class="form-group">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="inpPinDesbloqueo" placeholder="••••" autocomplete="off" style="text-align:center; font-size:22px; letter-spacing:8px; font-weight:800; padding:12px;">
+        </div>
+        <div id="lblPinErrorMsg" style="font-size:11.5px; color:var(--danger); font-weight:700; min-height:18px; margin-bottom:10px;"></div>
+        <button type="submit" class="btn-submit-modal" style="width:100%;">
+          <span class="material-symbols-outlined" style="font-size:18px;">lock_open</span>
+          <span>Desbloquear Taller</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: STICKER PROFESIONAL DE MEDIOS DE PAGO -->
+  <div class="modal-overlay" id="modalStickerPagos">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-header">
+        <div class="modal-title">✨ Sticker de Medios de Pago</div>
+        <button class="modal-close" onclick="cerrarModalStickerPagos()">✕</button>
+      </div>
+
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        Comparte esta tarjeta profesional por WhatsApp o descárgala como imagen para enviarla a tus clientes.
+      </div>
+
+      <div style="background:#F5EFE6; border:1.5px solid var(--border); border-radius:18px; padding:12px; display:flex; justify-content:center; align-items:center; margin-bottom:14px;">
+        <canvas id="canvasStickerPagos" width="1080" height="1350" style="width:100%; max-width:340px; height:auto; border-radius:14px; box-shadow:0 12px 28px rgba(92,74,62,0.16);"></canvas>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn-submit-modal" onclick="compartirStickerPagosWhatsApp()" style="background:linear-gradient(135deg, #16A34A 0%, #15803D 100%);">
+          <span class="material-symbols-outlined" style="font-size:18px;">send</span>
+          <span>📲 Enviar Sticker por WhatsApp</span>
+        </button>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-tm-sub" onclick="descargarStickerPagos()" style="justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:17px;">download</span>
+            <span>Descargar PNG</span>
+          </button>
+          <button type="button" class="btn-tm-sub" onclick="copiarTextoMediosPago()" style="justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:17px;">content_copy</span>
+            <span>Copiar Texto</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EL CARRITO DE PEDIDOS (EN TALLER + PEDIDOS WEB EN VIVO) -->
+  <div class="modal-overlay" id="modalPedidosCarrito">
+    <div class="modal-box ficha-modal-box" style="max-width:560px;">
+      <div class="ficha-sticky-top">
+        <div class="modal-header">
+          <div class="modal-title" style="display:flex; align-items:center; gap:8px;">
+            <span>🛒 Pedidos</span>
+            <span style="font-size:11px; background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:12px; font-weight:800;" id="badgeModalCarritoTotal">0</span>
+          </div>
+          <button class="modal-close" onclick="cerrarModalPedidosCarrito()">✕</button>
+        </div>
+
+        <div class="config-tabs" style="grid-template-columns:1fr 1fr;">
+          <button type="button" class="config-tab-btn active" id="btnTabCarritoTaller" onclick="cambiarTabPedidosCarrito('taller')">
+            <span>📋 En Taller</span>
+          </button>
+          <button type="button" class="config-tab-btn" id="btnTabCarritoWeb" onclick="cambiarTabPedidosCarrito('web')">
+            <span>🌐 Pedidos Web (<b id="badgeTabPedidosWeb">0</b>)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ficha-scroll-body">
+        <div id="secCarritoTaller">
+          <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <div class="search-input-box" style="flex:1; min-width:160px;">
+              <span class="material-symbols-outlined" style="font-size:16px; color:var(--text-muted);">search</span>
+              <input type="text" id="inpFiltroCarrito" placeholder="Buscar pedido o cliente..." oninput="renderizarListaCarrito()">
+            </div>
+            <select id="selFiltroEstadoCarrito" onchange="renderizarListaCarrito()" style="background:#FFFFFF; border:1.5px solid var(--border); border-radius:12px; padding:6px 10px; font-size:12px; font-weight:700; color:var(--text); outline:none;">
+              <option value="todos">Todos</option>
+              <option value="activos" selected>Activos en Taller</option>
+              <option value="pronto_vencer">⚠️ Pronto a vencer</option>
+              <option value="despachado">🛵 Despachados</option>
+              <option value="entregado">✅ Entregados</option>
+            </select>
+          </div>
+
+          <div id="listaPedidosCarrito">
+            <!-- Inyectado dinámicamente -->
+          </div>
+
+          <div style="margin-top:12px;">
+            <button type="button" class="btn-tm-primary" style="padding:10px; font-size:13px;" onclick="cerrarModalPedidosCarrito(); abrirModalNuevoProyecto();">
+              <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span>
+              <span>+ Nuevo Proyecto</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="secCarritoWeb" style="display:none;">
+          <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:10px;">
+            Pedidos enviados por tus clientes desde tu catálogo web. Toca <b>Convertir en Proyecto</b> para pasarlos a producción en 1 toque.
+          </div>
+          <div id="listaPedidosWebStudio">
+            <!-- Inyectado dinámicamente -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FICHA INTEGRAL DE PROYECTO / PEDIDO -->
+  <div class="modal-overlay" id="modalFichaProyecto">
+    <div class="modal-box ficha-modal-box">
+      <div class="ficha-sticky-top">
+        <div class="modal-header">
+          <div style="min-width:0; flex:1; padding-right:8px;">
+            <div class="modal-title" id="lblFichaTitulo" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Ficha del Proyecto</div>
+            <div class="ficha-client-bar">
+              <span style="font-size:11.5px; color:var(--text-muted);" id="lblFichaClienteSub">Cliente</span>
+              <button type="button" class="ficha-whatsapp-chip" id="btnFichaWhatsappHeader" onclick="abrirWhatsAppDesdeFicha()" style="display:none;" title="Abrir chat de WhatsApp con este cliente">
+                <span>💬</span>
+                <span id="lblFichaWhatsappTel">WhatsApp</span>
+              </button>
+            </div>
+          </div>
+          <button class="modal-close" onclick="cerrarFichaProyecto()" style="flex-shrink:0;">✕</button>
+        </div>
+
+        <!-- STEPPER / PESTAÑAS 4×1 COMPACTAS (SIN DESBORDAR EN MÓVIL) -->
+        <div class="ficha-stepper">
+          <button type="button" class="ficha-step-btn active" id="btnTabFichaDetalles" onclick="cambiarTabFicha('detalles')">
+            <span class="ficha-step-icon">📋</span>
+            <span class="ficha-step-lbl">Detalles</span>
+          </button>
+          <button type="button" class="ficha-step-btn" id="btnTabFichaCompras" onclick="cambiarTabFicha('compras')">
+            <span class="ficha-step-count" id="badgeTabInsumos" style="display:none;">0</span>
+            <span class="ficha-step-icon">🛍️</span>
+            <span class="ficha-step-lbl">Insumos</span>
+          </button>
+          <button type="button" class="ficha-step-btn" id="btnTabFichaAbonos" onclick="cambiarTabFicha('abonos')">
+            <span class="ficha-step-count" id="badgeTabAbonos" style="display:none;">0</span>
+            <span class="ficha-step-icon">💰</span>
+            <span class="ficha-step-lbl">Abonos</span>
+          </button>
+          <button type="button" class="ficha-step-btn" id="btnTabFichaDespacho" onclick="cambiarTabFicha('despacho')">
+            <span class="ficha-step-count" id="badgeTabEnvio" style="display:none;">✓</span>
+            <span class="ficha-step-icon">🛵</span>
+            <span class="ficha-step-lbl">Envío</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ficha-scroll-body" id="fichaScrollBody">
+      <!-- TAB 1: DETALLES Y EDICIÓN -->
+      <div id="tabContentFichaDetalles">
+        <input type="hidden" id="fichaProjIdHidden">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Cliente *</label>
+            <input type="text" id="fichaClienteInp" required>
+          </div>
+          <div class="form-group">
+            <label>WhatsApp / Celular *</label>
+            <input type="tel" id="fichaTelefonoInp" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Título del Encargo / Trabajo *</label>
+          <input type="text" id="fichaTituloInp" required>
+        </div>
+
+        <div class="form-group">
+          <label>Especificaciones / Detalles de Diseño</label>
+          <textarea id="fichaDetallesInp" rows="2"></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Valor Total Acordado (COP)</label>
+            <input type="number" id="fichaValorTotalInp" min="0" oninput="actualizarCalculosFicha()">
+          </div>
+          <div class="form-group">
+            <label>Fecha Prometida de Entrega</label>
+            <input type="date" id="fichaFechaEntregaInp">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Estado del Proyecto en Taller</label>
+          <select id="fichaEstadoSel" onchange="alCambiarEstadoFicha(this.value)">
+            <option value="cotizado">📝 Cotizado (Sin Anticipo)</option>
+            <option value="anticipo_recibido">🟡 Con Anticipo Recibido</option>
+            <option value="en_diseno">🎨 En Diseño Digital</option>
+            <option value="en_produccion">✂️ En Fabricación / Armado</option>
+            <option value="listo_entrega">📦 Listo para Entrega</option>
+            <option value="despachado">🛵 Despachado / En Reparto</option>
+            <option value="entregado">✅ Entregado y Liquidado</option>
+          </select>
+        </div>
+
+        <!-- SELECTOR DE ÍTEMS DEL CATÁLOGO PARA ESTE PROYECTO -->
+        <div class="ficha-table-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:800; color:var(--text);">✨ Ítems Incluidos</span>
+            <button type="button" class="btn-tm-sub" style="padding:5px 10px; font-size:11px;" onclick="agregarItemDesdeCatalogoAFicha()">+ Agregar del Catálogo</button>
+          </div>
+          <div id="listaItemsProyectoFicha">
+            <!-- Inyectado dinámicamente -->
+          </div>
+        </div>
+
+        <div class="ficha-action-row">
+          <button type="button" class="btn-submit-modal" onclick="guardarEdicionFicha()">
+            <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+            <span>Guardar Cambios</span>
+          </button>
+          <button type="button" class="btn-tm-sub" onclick="enviarCotizacionWhatsAppFicha()" title="Enviar cotización completa con datos bancarios">
+            <span>💬 Cotización WhatsApp</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: INSUMOS, COMPRAS Y UTILIDAD NETA -->
+      <div id="tabContentFichaCompras" style="display:none;">
+        <!-- CARD DE UTILIDAD NETA DEL PROYECTO -->
+        <div class="ficha-utility-card">
+          <div>
+            <div style="font-size:11px; font-weight:700; color:#065F46;">⭐ UTILIDAD NETA DE ESTE PROYECTO</div>
+            <div style="font-size:22px; font-weight:800; color:#047857;" id="lblFichaUtilidad">$0 COP</div>
+            <div style="font-size:11px; color:#065F46;" id="lblFichaFormulaUtilidad">Cobrado: $0 • Compras: $0</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:var(--text-muted);">Margen</div>
+            <div style="font-size:16px; font-weight:800; color:#047857;" id="lblFichaMargen">0%</div>
+          </div>
+        </div>
+
+        <div style="font-size:12.5px; font-weight:800; margin-bottom:8px;">🛍️ Compras de Materiales para este Encargo:</div>
+        <div id="listaComprasProyectoFicha" style="margin-bottom:12px;">
+          <!-- Inyectado dinámicamente -->
+        </div>
+
+        <!-- FORMULARIO RÁPIDO PARA AGREGAR COMPRA -->
+        <div style="background:#FAF5EF; border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:12px; font-weight:800; margin-bottom:8px;">+ Registrar Compra / Insumo para este Pedido</div>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <input type="text" id="inpFichaCompraConcepto" placeholder="Ej: Acetato, vinilo adhesivo" style="padding:9px 10px; font-size:12.5px; border-radius:10px; border:1px solid var(--border); width:100%; margin-bottom:6px;">
+            <input type="number" id="inpFichaCompraMonto" placeholder="Valor COP (Ej: 15000)" min="1" style="padding:9px 10px; font-size:12.5px; border-radius:10px; border:1px solid var(--border); width:100%; margin-bottom:6px;">
+          </div>
+          <div class="ficha-compra-controls">
+            <select id="selFichaCompraMedio" style="padding:8px 10px; font-size:12px; border-radius:10px; border:1px solid var(--border); background:#FFF;">
+              <option value="Efectivo">💵 Efectivo Caja</option>
+              <option value="Nequi">🟣 Nequi</option>
+              <option value="Bancolombia">🔵 Bancolombia</option>
+              <option value="Daviplata">🟡 Daviplata</option>
+            </select>
+            <button type="button" class="btn-tm-primary" style="padding:9px 14px; font-size:12px;" onclick="agregarCompraFichaProyecto()">
+              <span>+ Cargar a Proyecto y Caja</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ABONOS Y HISTORIAL DE PAGOS -->
+      <div id="tabContentFichaAbonos" style="display:none;">
+        <div style="background:#FAF5EF; border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center;">
+          <div>
+            <div style="font-size:10px; color:var(--text-muted); font-weight:700;">TOTAL</div>
+            <div style="font-size:14.5px; font-weight:800;" id="lblFichaTotalAbonos">$0</div>
+          </div>
+          <div>
+            <div style="font-size:10px; color:#15803D; font-weight:700;">ABONADO</div>
+            <div style="font-size:14.5px; font-weight:800; color:#15803D;" id="lblFichaAbonado">$0</div>
+          </div>
+          <div>
+            <div style="font-size:10px; color:#B45309; font-weight:700;">SALDO</div>
+            <div style="font-size:14.5px; font-weight:800; color:#B45309;" id="lblFichaSaldo">$0</div>
+          </div>
+        </div>
+
+        <div style="font-size:12px; font-weight:800; margin-bottom:6px;">Historial de Abonos Registrados:</div>
+        <div id="listaAbonosProyectoFicha" style="margin-bottom:12px;">
+          <!-- Inyectado dinámicamente -->
+        </div>
+
+        <!-- FORMULARIO REGISTRAR ABONO (AUTO-APERTURA DE CAJA SI ESTÁ CERRADA) -->
+        <div style="background:#FFFFFF; border:1.5px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:12px; font-weight:800; margin-bottom:8px; color:var(--primary);">
+            + Registrar Nuevo Abono
+          </div>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <input type="number" id="inpFichaAbonoMonto" placeholder="Monto abono (COP)" min="1" style="padding:9px 10px; font-size:12.5px; border-radius:10px; border:1px solid var(--border); width:100%; margin-bottom:6px;">
+            <select id="selFichaAbonoMedio" style="padding:9px 10px; font-size:12.5px; border-radius:10px; border:1px solid var(--border); width:100%; margin-bottom:6px;">
+              <option value="Nequi">🟣 Nequi</option>
+              <option value="Bre-Be">🟢 Bre-B</option>
+              <option value="Bancolombia">🔵 Bancolombia</option>
+              <option value="Daviplata">🟡 Daviplata</option>
+              <option value="Efectivo">💵 Efectivo</option>
+            </select>
+          </div>
+          <button type="button" class="btn-tm-primary" style="padding:10px; font-size:12.5px; width:100%;" onclick="registrarNuevoAbonoFicha()">
+            <span>💵 Registrar Abono y Actualizar Saldo</span>
+          </button>
+        </div>
+
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-tm-sub" onclick="enviarReciboWhatsAppFicha()" style="width:100%; justify-content:center; padding:10px;">
+            <span>💬 Enviar Recibo de Pago por WhatsApp</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: DESPACHO Y MENSAJERÍA -->
+      <div id="tabContentFichaDespacho" style="display:none;">
+        <div class="despacho-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="font-size:13px; font-weight:800; color:#1E40AF;">🛵 Datos del Mensajero y Envío</div>
+            <span class="badge-despacho" id="badgeEstadoDespacho">Despacho</span>
+          </div>
+
+          <div class="form-group">
+            <label>Nombre del Mensajero o Empresa de Envíos *</label>
+            <input type="text" id="despMensajeroInp" placeholder="Ej: Juan Moto, Mandados Ya, Interrapidísimo, Envía">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Teléfono / Celular del Mensajero</label>
+              <input type="tel" id="despTelefonoInp" placeholder="Ej: 310 987 6543">
+            </div>
+            <div class="form-group">
+              <label>Número de Guía o Rastreo (Opcional)</label>
+              <input type="text" id="despGuiaInp" placeholder="Ej: 7000123456 o #MOTO-4">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Dirección o Indicaciones de Entrega</label>
+            <input type="text" id="despDireccionInp" placeholder="Ej: Cra 15 # 45-20 Apto 302, Barrio Las Palmas">
+          </div>
+
+          <div class="form-group">
+            <label>Notas de Cobro / Contraentrega</label>
+            <input type="text" id="despNotasInp" placeholder="Ej: Cliente cancela $15.000 de saldo contraentrega">
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn-tm-primary" style="background:linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);" onclick="guardarYEnviarDespachoWhatsApp()">
+            <span class="material-symbols-outlined" style="font-size:18px;">local_shipping</span>
+            <span>🛵 Marcar como Despachado y Notificar por WhatsApp</span>
+          </button>
+          <button type="button" class="btn-tm-sub" onclick="guardarDatosDespachoSolo()" style="width:100%; justify-content:center;">
+            <span>Solo Guardar Datos de Mensajero</span>
+          </button>
+        </div>
+      </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: CONTROL DE CAJA DIARIA (EFECTIVO) -->
+  <div class="modal-overlay" id="modalControlCaja">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-header">
+        <div class="modal-title">💰 Control de Caja del Día</div>
+        <button class="modal-close" onclick="cerrarModalControlCaja()">✕</button>
+      </div>
+
+      <!-- STATUS BOX DE LA CAJA ACTIVA -->
+      <div class="caja-status-box" id="boxCajaStatus">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12.5px; font-weight:800;" id="lblCajaActivaTitle">💵 Caja Principal (Efectivo)</span>
+          <span id="badgeCajaModalStatus" class="caja-badge-cerrada">🔴 Cerrada</span>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;" id="lblCajaAperturaInfo">
+          No se ha iniciado la caja el día de hoy.
+        </div>
+
+        <div class="caja-balance-grid">
+          <div class="caja-balance-card">
+            <div class="caja-balance-val" id="cajaValBase">$0</div>
+            <div class="caja-balance-lbl" id="cajaLblBase">Base Inicial</div>
+          </div>
+          <div class="caja-balance-card">
+            <div class="caja-balance-val" style="color:var(--success);" id="cajaValIngresos">+$0</div>
+            <div class="caja-balance-lbl" id="cajaLblIngresos">Ingresos / Entradas</div>
+          </div>
+          <div class="caja-balance-card">
+            <div class="caja-balance-val" style="color:var(--danger);" id="cajaValGastos">-$0</div>
+            <div class="caja-balance-lbl" id="cajaLblGastos">Gastos / Salidas</div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:12px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:10px; font-weight:800; color:var(--text-muted); letter-spacing:0.4px;" id="cajaLblTotalBottom">SALDO EN EFECTIVO</div>
+            <div style="font-size:18px; font-weight:800; color:var(--text);" id="cajaValSaldoTotal">$0 COP</div>
+          </div>
+          <div style="text-align:right; font-size:11px;" id="cajaSubBreakdownBottom">
+            <div>💵 Efectivo: <b id="cajaValEfectivo">$0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTONES DE ACCIÓN SEGÚN PESTAÑA ACTIVA -->
+      <div id="cajaAccionesBox" style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <!-- Se inyecta dinámicamente según tabCajaActivo -->
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div style="font-size:12px; font-weight:800;" id="lblTituloMovimientosCaja">Movimientos en Efectivo de Hoy:</div>
+        <div style="font-size:11px; color:var(--text-muted);" id="lblContadorMovimientosCaja">0 movimientos</div>
+      </div>
+      <div id="listaMovimientosCaja" style="max-height:200px; overflow-y:auto;">
+        <!-- Inyectado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MOVIMIENTO MANUAL DE CAJA (INGRESO O GASTO GENERAL) -->
+  <div class="modal-overlay" id="modalMovimientoCaja">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="lblModalMovTitle">💵 Movimiento de Caja</div>
+        <button class="modal-close" onclick="cerrarModalMovimientoCaja()">✕</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); guardarMovimientoCajaManual();">
+        <input type="hidden" id="movTipoHidden" value="ingreso">
+
+        <div class="form-group">
+          <label>Caja de Destino / Origen *</label>
+          <select id="movCajaDestinoSel" onchange="alCambiarCajaMovimiento()">
+            <option value="efectivo">💵 Caja Principal (Efectivo)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Concepto o Motivo *</label>
+          <input type="text" id="movConceptoInp" placeholder="Ej: Pago de servicios, Venta de material sobrante, etc." required>
+        </div>
+
+        <div class="form-group">
+          <label>Monto (COP) *</label>
+          <input type="number" id="movMontoInp" placeholder="20000" min="1" required>
+        </div>
+
+        <div class="form-group">
+          <label>Medio de Pago</label>
+          <select id="movMedioSel">
+            <option value="Efectivo">💵 Efectivo en Caja</option>
+            <option value="Nequi">🟣 Nequi</option>
+            <option value="Bancolombia">🔵 Bancolombia</option>
+            <option value="Daviplata">🟡 Daviplata</option>
+            <option value="Bre-Be">🟢 Bre-B</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-submit-modal">
+          <span>Registrar Movimiento en Caja</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR CLIENTE (PC Y MÓVIL) -->
+  <div class="modal-overlay" id="modalNuevoCliente">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">👤 Crear Ficha de Cliente</div>
+        <button class="modal-close" onclick="cerrarModalNuevoCliente()">✕</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); guardarNuevoCliente();">
+        <div class="form-group">
+          <label>Nombre Completo del Cliente *</label>
+          <input type="text" id="cliNombreInp" placeholder="Ej: Marcela Gómez" required>
+        </div>
+
+        <div class="form-group">
+          <label>WhatsApp / Celular *</label>
+          <input type="tel" id="cliTelefonoInp" placeholder="Ej: 312 456 7890" required>
+        </div>
+
+        <div class="form-group">
+          <label>Dirección o Ciudad (Para envíos)</label>
+          <input type="text" id="cliDireccionInp" placeholder="Ej: Cra 10 # 25-40, Palmira">
+        </div>
+
+        <div class="form-group">
+          <label>Notas de Gustos / Temáticas Frecuentes</label>
+          <textarea id="cliNotasInp" rows="2" placeholder="Ej: Le gusta paleta blush y dorada, mamá de Sofía"></textarea>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          <button type="submit" class="btn-submit-modal">
+            <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+            <span>Guardar Cliente en Directorio</span>
+          </button>
+          <button type="button" class="btn-tm-sub" onclick="guardarClienteYCrearProyecto()">
+            <span>Guardar y Crear Encargo Inmediato</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REPORTE FINANCIERO DE TALLER -->
+  <div class="modal-overlay" id="modalReporteFinanciero">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📊 Reporte Financiero de Taller</div>
+        <button class="modal-close" onclick="cerrarModalReporteFinanciero()">✕</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label style="font-size:11.5px; font-weight:700;">Seleccionar Período:</label>
+        <select id="selPeriodoReporte" onchange="generarVistaReporteFinanciero()" style="width:100%; padding:9px 12px; border-radius:12px; border:1.5px solid var(--border); font-size:13px; font-weight:700; margin-top:4px; outline:none; background:#FFF;">
+          <option value="hoy">📅 Solo Hoy</option>
+          <option value="semana" selected>📆 Esta Semana (Últimos 7 días)</option>
+          <option value="mes">🗓️ Este Mes</option>
+          <option value="todo">♾️ Todo el Historial</option>
+        </select>
+      </div>
+
+      <div id="cuerpoReporteFinanciero" style="background:#FAF5EF; border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;">
+        <!-- Inyectado dinámicamente -->
+      </div>
+
+      <button type="button" class="btn-tm-primary" onclick="compartirReporteFinancieroWhatsApp()">
+        <span class="material-symbols-outlined" style="font-size:18px;">share</span>
+        <span>Compartir Reporte por WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- NOTIFICADOR TOAST -->
+  <div id="studioToast" class="studio-toast">Notificación</div>
+
+  <script src="js/studio.js"></script>
+</body>
+</html>

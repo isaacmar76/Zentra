@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Catálogo • Zentra Studio</title>
+  <meta name="description" content="Explora nuestras creaciones y haz tu pedido personalizado directo por WhatsApp.">
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..700,0..1,0&display=swap" rel="stylesheet">
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <meta name="theme-color" content="#F5EFE6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/catalogo.css">
+</head>
+<body>
+
+  <!-- ESTADO DE CARGA ESTILIZADO -->
+  <div id="storeLoadingState" style="text-align:center; padding:90px 20px; max-width:440px; margin:0 auto;">
+    <div style="width:48px; height:48px; border:3.5px solid var(--border); border-top-color:var(--primary); border-radius:50%; margin:0 auto 18px; animation:spinStore 0.9s linear infinite;"></div>
+    <div style="font-size:16px; font-weight:800; color:var(--text);">Conectando con la tienda...</div>
+    <div style="font-size:12.5px; color:var(--text-muted); margin-top:6px; line-height:1.5;">Cargando catálogo oficial y precios actualizados directamente desde la nube.</div>
+  </div>
+
+  <!-- ESTADO: TIENDA NO ENCONTRADA / ENLACE INCOMPLETO (SIN FALLBACK A OTRA TIENDA) -->
+  <div id="storeNotFoundState" style="display:none; text-align:center; padding:80px 24px; max-width:460px; margin:0 auto;">
+    <div style="width:72px; height:72px; border-radius:24px; background:#FEE2E2; color:#DC2626; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:36px; box-shadow:0 6px 16px rgba(220,38,38,0.15);">
+      🏪
+    </div>
+    <h2 id="storeNotFoundTitle" style="font-size:19px; font-weight:800; color:var(--text); margin-bottom:8px;">Tienda no disponible</h2>
+    <p id="storeNotFoundMsg" style="font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:24px;">
+      El enlace que abriste no contiene el código de la tienda o su catálogo aún no ha sido publicado en la nube. Por favor solicita el enlace directo a tu comercio o vendedor.
+    </p>
+    <a href="https://zentra.app" style="display:inline-flex; align-items:center; gap:6px; background:#0F172A; color:#FFFFFF; text-decoration:none; padding:10px 18px; border-radius:12px; font-size:12px; font-weight:700;">
+      <span>Conocer más sobre Zentra</span>
+    </a>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL DE LA TIENDA (SE MUESTRA ÚNICAMENTE SI LA TIENDA EXISTE) -->
+  <div id="storeMainContent" style="display:none;">
+    <!-- ENCABEZADO DE LA TIENDA -->
+    <header class="store-header">
+      <div class="store-header-top">
+        <div class="store-avatar" id="storeAvatar">🏪</div>
+        <div class="store-info">
+          <div class="store-name-row">
+            <h1 class="store-name" id="storeName">Cargando tienda...</h1>
+            <span class="material-symbols-outlined verified-badge" title="Tienda verificada">verified</span>
+          </div>
+          <div class="store-sub">
+            <span class="store-badge-open">Abierto para pedidos</span>
+            <span id="storePhoneText">📞 Contacto disponible</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Píldoras de Medios de Pago -->
+      <div class="store-payment-pills" id="storePaymentPills">
+        <!-- Dinámico -->
+      </div>
+    </header>
+
+    <!-- BIENVENIDA E INSTAGRAM DEL TALLER -->
+    <section class="studio-welcome-wrap" id="storeWelcomeSection" style="display:none;">
+      <div class="studio-welcome-card">
+        <div class="studio-welcome-title" id="storeWelcomeTitle">✨ ¡Bienvenido al Mundo de la Papelería Creativa!</div>
+        <div class="studio-welcome-text" id="storeWelcomeText"></div>
+        <div class="studio-welcome-actions" id="storeWelcomeActions" style="display:none;">
+          <a id="storeInstagramLink" class="btn-instagram-pill" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span id="storeInstagramLabel">Síguenos en Instagram</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSCADOR Y CATEGORÍAS -->
+    <div class="controls-container">
+      <div class="search-box">
+        <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:20px;">search</span>
+        <input type="text" id="searchInput" placeholder="Buscar en el catálogo..." oninput="filtrarProductos()">
+      </div>
+
+      <div class="category-pills" id="categoryPills">
+        <button class="cat-btn active" onclick="filtrarCategoria('todos', this)">Todos</button>
+      </div>
+    </div>
+
+    <!-- CATÁLOGO -->
+    <main class="catalog-wrapper">
+      <div class="catalog-grid" id="catalogGrid">
+        <!-- Inyectado dinámicamente -->
+      </div>
+      <div id="emptyCatalog" class="empty-state" style="display:none;">
+        <span class="material-symbols-outlined" style="font-size:48px; opacity:0.5;">inventory_2</span>
+        <p style="margin-top:8px; font-weight:600;">No encontramos productos con ese nombre.</p>
+      </div>
+    </main>
+
+    <!-- BARRA FLOTANTE DE CARRITO -->
+    <div class="floating-cart-bar" id="floatingCartBar" onclick="abrirDrawerCarrito()">
+      <div class="floating-cart-info">
+        <div class="floating-cart-count" id="cartBadgeCount">0 items</div>
+        <div class="floating-cart-total" id="cartBadgeTotal">$0 COP</div>
+      </div>
+      <div class="floating-cart-cta">
+        <span>Ver Pedido</span>
+        <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER / MODAL DEL CARRITO Y CHECKOUT -->
+  <div class="cart-drawer-overlay" id="cartDrawer" onclick="if(event.target===this) cerrarDrawerCarrito()">
+    <div class="cart-drawer-box">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <span>🛒 Tu Pedido</span>
+          <span style="font-size:12px; color:var(--text-muted); font-weight:600;" id="drawerItemCount">(0 productos)</span>
+        </div>
+        <button class="drawer-close" onclick="cerrarDrawerCarrito()">✕</button>
+      </div>
+
+      <div class="drawer-content">
+        <!-- Lista de productos en carrito -->
+        <div id="cartItemsList">
+          <!-- Inyectado dinámicamente -->
+        </div>
+
+        <!-- Formulario de Datos de Entrega -->
+        <form class="checkout-form" id="checkoutForm" onsubmit="event.preventDefault(); confirmarPedido();">
+          <div style="font-size:12px; font-weight:800; color:var(--text); margin-top:8px; border-top:1px solid var(--border); padding-top:12px;">
+            📍 Datos para Entrega y Contacto
+          </div>
+
+          <div class="form-group">
+            <label for="custName">Tu Nombre Completo</label>
+            <input type="text" id="custName" placeholder="Ej: Carlos Pérez">
+          </div>
+
+          <div class="form-group">
+            <label for="custPhone">Tu WhatsApp / Celular *</label>
+            <input type="tel" id="custPhone" placeholder="Ej: 3215311523" required>
+          </div>
+
+          <div class="form-group">
+            <label for="custDesiredDate">📅 Fecha Deseada de Entrega (Opcional)</label>
+            <input type="date" id="custDesiredDate">
+          </div>
+
+          <div class="form-group">
+            <label for="custPersonalization">🎨 Personalización / Temática (Opcional)</label>
+            <input type="text" id="custPersonalization" placeholder="Ej: Colores rosa y dorado, nombre Sofía, texto especial...">
+          </div>
+
+          <div class="form-group">
+            <label for="custAddress">Dirección o Forma de Entrega</label>
+            <input type="text" id="custAddress" placeholder="Ej: Carrera 15 # 45-20 o 'Recoger en taller'">
+          </div>
+
+          <div class="form-group">
+            <label for="custNeighborhood">Barrio / Municipio</label>
+            <input type="text" id="custNeighborhood" placeholder="Ej: San Francisco, Centro, El Poblado">
+          </div>
+
+          <div class="form-group">
+            <label for="custPaymentMethod">Medio de Pago</label>
+            <select id="custPaymentMethod" onchange="actualizarInfoMedioPagoCheckout(this.value)">
+              <option value="Nequi">🟣 Nequi</option>
+              <option value="Bre-Be">🟢 Bre-Be</option>
+              <option value="Bancolombia">🔵 Bancolombia / Transferencia</option>
+              <option value="Daviplata">🟡 Daviplata</option>
+              <option value="Efectivo">💵 Efectivo al recibir (Contraentrega)</option>
+            </select>
+          </div>
+
+          <!-- Soporte o Comprobante de Pago (se envía después desde WhatsApp) -->
+          <div style="background:var(--primary-soft, #ECFDF5); border:1px solid var(--primary-border, #A7F3D0); border-radius:14px; padding:12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:22px; color:var(--primary); flex-shrink:0; margin-top:2px;">photo_camera</span>
+            <div style="font-size:11.5px; color:var(--text); line-height:1.4;">
+              <b style="color:var(--primary);">Soporte de Pago vía WhatsApp:</b><br>
+              Al pulsar <b>Enviar Pedido por WhatsApp</b> se abrirá el chat con el resumen de tu compra. <b>El comprobante o captura de tu transferencia se envía directamente en ese mismo chat de WhatsApp</b> después del mensaje.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="custNotes">Notas o indicaciones de entrega (Opcional)</label>
+            <textarea id="custNotes" rows="2" placeholder="Ej: Timbrar en portería, apto 402, diseño especial, etc."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="drawer-total-row">
+          <span class="drawer-total-label">TOTAL A PAGAR:</span>
+          <span class="drawer-total-val" id="drawerTotalVal">$0 COP</span>
+        </div>
+        <button type="button" class="btn-submit-order" onclick="confirmarPedido()">
+          <span class="material-symbols-outlined" style="font-size:20px;">send</span>
+          <span>Enviar Pedido por WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLES Y CARACTERÍSTICAS DEL PRODUCTO (CLIENTE) -->
+  <div class="product-detail-overlay" id="modalDetalleProductoCliente" onclick="if(event.target===this) cerrarDetalleProductoCliente()">
+    <div class="product-detail-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="cliDetalleCat" style="background:var(--primary-soft); color:var(--primary); font-size:11px; font-weight:800; padding:4px 10px; border-radius:12px; text-transform:uppercase; letter-spacing:0.04em;">Producto</span>
+          <span id="cliDetalleDeepBadge" style="display:none; background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:10px;">⭐ Producto Seleccionado</span>
+          <span id="cliDetalleInvimaBadge" style="display:none; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:10px;">
+            🛡️ INVIMA: <span id="cliDetalleInvimaText"></span>
+          </span>
+        </div>
+        <button type="button" onclick="cerrarDetalleProductoCliente()" style="background:#F1F5F9; border:none; width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer; color:var(--text-muted); display:flex; align-items:center; justify-content:center; flex-shrink:0;">✕</button>
+      </div>
+
+      <div style="text-align:center; margin-bottom:14px;">
+        <div id="cliDetalleImgBox" style="width:100%; max-width:240px; height:220px; border-radius:20px; background:var(--bg); border:1.5px solid var(--border); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:var(--shadow-sm); position:relative;">
+          🛍️
+        </div>
+        <!-- Galería de miniaturas (1 a 3 fotos) -->
+        <div id="cliDetalleThumbsRow" style="display:none; justify-content:center; gap:8px; margin-bottom:12px;"></div>
+
+        <h3 id="cliDetalleNombre" style="font-size:18px; font-weight:800; color:var(--text); line-height:1.25; margin-bottom:6px;"></h3>
+        <div id="cliDetallePrecio" style="font-size:21px; font-weight:800; color:var(--primary); margin-bottom:4px;"></div>
+      </div>
+
+      <!-- Tarjeta de Información Dietaria / Nutricional -->
+      <div id="cliDetalleDietaryBox" style="display:none; background:#F0FDF4; border:1.5px solid #BBF7D0; border-radius:14px; padding:12px; margin-bottom:14px; text-align:left;">
+        <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">
+          <span>🌿 Información Dietaria & Nutricional</span>
+        </div>
+        <div id="cliDetalleDietaryText" style="font-size:12.5px; color:#14532D; font-weight:600; line-height:1.45;"></div>
+      </div>
+
+      <div style="margin-bottom:18px; text-align:left;">
+        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; letter-spacing:0.04em;">Características & Detalles</div>
+        <div id="cliDetalleDesc" style="font-size:12.5px; color:var(--text); line-height:1.5; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px;"></div>
+      </div>
+
+      <div id="cliDetalleAcciones">
+        <!-- Inyectado dinámicamente -->
+      </div>
+
+      <div id="cliDetalleExplorarTienda" style="margin-top:14px; text-align:center; display:none;">
+        <button type="button" onclick="cerrarDetalleYVerTienda()" style="background:none; border:none; color:var(--primary); font-size:12.5px; font-weight:800; cursor:pointer; text-decoration:underline; display:inline-flex; align-items:center; gap:4px;">
+          <span>🛍️ Explorar todos los demás productos de la tienda</span>
+          <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE ÉXITO Y TRANSFERENCIA -->
+  <div class="success-modal" id="successModal">
+    <div class="success-box">
+      <div class="success-icon">✓</div>
+      <h2 style="font-size:18px; font-weight:800; color:var(--text);">¡Pedido Enviado a WhatsApp!</h2>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+        Número de Pedido: <b style="color:var(--primary); font-size:14px;" id="successOrderNum">#PED-1001</b>
+      </p>
+
+      <div class="payment-notice-card">
+        <b>📲 Tu pedido se ha generado y enviado a WhatsApp.</b><br>
+        Para iniciar la preparación de tu orden, realiza la transferencia por <b id="successTotalText">$0 COP</b> a los medios autorizados a continuación y envía tu comprobante.
+      </div>
+
+      <!-- Datos de Pago de la Tienda -->
+      <div id="successPaymentDetails" style="text-align:left; background:#F8FAFC; border:1px solid var(--border); border-radius:14px; padding:12px; font-size:12px; margin-bottom:14px;">
+        <!-- Inyectado dinámicamente -->
+      </div>
+
+      <!-- Imagen / Canvas QR de la Tienda si existe -->
+      <div id="successQrBox" class="qr-payment-preview" style="display:none;">
+        <div style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">📲 Escanea este código para transferir:</div>
+        <img id="successQrImg" src="" alt="QR Tienda">
+      </div>
+
+      <button type="button" class="btn-submit-order" onclick="notificarPorWhatsApp()">
+        <span>💬 Reabrir Pedido / Enviar Comprobante por WhatsApp</span>
+      </button>
+
+      <button type="button" onclick="cerrarModalExito()" style="margin-top:10px; background:var(--primary-soft); border:1px solid var(--primary-border); color:var(--primary); font-size:12.5px; font-weight:800; cursor:pointer; padding:11px 18px; border-radius:12px; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+        <span>🛍️ Seguir mirando los productos de la tienda</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="js/catalogo.js"></script>
+</body>
+</html>

@@ -1,9 +1,10 @@
-const CACHE_NAME = 'zentra-studio-v1';
+const CACHE_NAME = 'zentra-studio-v2';
 const ASSETS = [
   './',
   './index.html',
   './css/studio.css',
   './js/studio.js',
+  './js/pwa-install.js',
   './catalogo.html',
   './css/catalogo.css',
   './js/catalogo.js',

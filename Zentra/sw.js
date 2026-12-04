@@ -1,9 +1,10 @@
-const CACHE_NAME = 'zentra-retail-v1';
+const CACHE_NAME = 'zentra-retail-v2';
 const ASSETS = [
   './',
   './index.html',
   './css/zentra.css',
   './js/zentra.js',
+  './js/pwa-install.js',
   './tienda.html',
   './css/tienda.css',
   './js/tienda.js',

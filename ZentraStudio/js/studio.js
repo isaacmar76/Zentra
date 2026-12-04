@@ -2863,14 +2863,112 @@
       });
     }
 
+    function optimizarYRecortarFotoStudio(img, zoomFactor = 1.0) {
+      const workMax = 640;
+      let sw = img.naturalWidth || img.width;
+      let sh = img.naturalHeight || img.height;
+      if (sw > workMax || sh > workMax) {
+        const r = Math.min(workMax / sw, workMax / sh);
+        sw = Math.max(1, Math.round(sw * r));
+        sh = Math.max(1, Math.round(sh * r));
+      }
+      const tmp = document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(img, 0, 0, sw, sh);
+
+      let cropX = 0, cropY = 0, cropW = sw, cropH = sh;
+      try {
+        const px = tctx.getImageData(0, 0, sw, sh).data;
+        const getPx = (x, y) => { const i = (y * sw + x) * 4; return [px[i], px[i+1], px[i+2], px[i+3]]; };
+        const corners = [getPx(0,0), getPx(sw-1,0), getPx(0,sh-1), getPx(sw-1,sh-1)];
+        const transparentBg = corners.filter(c => c[3] < 24).length >= 3;
+        const dist = (a, b) => Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]);
+        const refCorner = corners[0];
+        const solidCornerBg = !transparentBg && corners.filter(c => dist(c, refCorner) < 42).length >= 3;
+        if (transparentBg || solidCornerBg) {
+          let minX = sw, minY = sh, maxX = -1, maxY = -1;
+          for (let y = 0; y < sh; y += 2) {
+            for (let x = 0; x < sw; x += 2) {
+              const i = (y * sw + x) * 4;
+              const isBg = transparentBg
+                ? px[i+3] < 24
+                : (px[i+3] < 24 || (Math.abs(px[i]-refCorner[0]) + Math.abs(px[i+1]-refCorner[1]) + Math.abs(px[i+2]-refCorner[2])) < 48);
+              if (!isBg) {
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX > minX + 16 && maxY > minY + 16) {
+            const bw = maxX - minX, bh = maxY - minY;
+            const padX = Math.round(bw * 0.06), padY = Math.round(bh * 0.06);
+            cropX = Math.max(0, minX - padX); cropY = Math.max(0, minY - padY);
+            cropW = Math.min(sw - cropX, bw + padX * 2); cropH = Math.min(sh - cropY, bh + padY * 2);
+          }
+        }
+      } catch (_) {}
+
+      if (zoomFactor > 1.01) {
+        const nw = Math.max(40, Math.round(cropW / zoomFactor));
+        const nh = Math.max(40, Math.round(cropH / zoomFactor));
+        cropX += Math.round((cropW - nw) / 2); cropY += Math.round((cropH - nh) / 2);
+        cropW = nw; cropH = nh;
+      }
+
+      const outSize = Math.min(500, Math.max(360, Math.max(cropW, cropH)));
+      const out = document.createElement('canvas');
+      out.width = outSize; out.height = outSize;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#FFFFFF'; octx.fillRect(0, 0, outSize, outSize);
+      const pad = Math.round(outSize * 0.04);
+      const box = outSize - pad * 2;
+      const scale = Math.min(box / cropW, box / cropH);
+      const dw = Math.round(cropW * scale), dh = Math.round(cropH * scale);
+      octx.drawImage(tmp, cropX, cropY, cropW, cropH, Math.round((outSize - dw)/2), Math.round((outSize - dh)/2), dw, dh);
+      return out.toDataURL('image/jpeg', 0.76);
+    }
+
+    function hacerPrincipalFotoCatalogo(slotIdx) {
+      if (slotIdx === 0 || !catFotosSlots[slotIdx]) return;
+      const prev = catFotosSlots[0];
+      catFotosSlots[0] = catFotosSlots[slotIdx];
+      catFotosSlots[slotIdx] = prev;
+      renderizarSlotsFotoCatalogo();
+      mostrarStudioToast('⭐ Foto establecida como Imagen Principal');
+    }
+
+    function autoEncuadrarFotoCatalogo(slotIdx) {
+      const src = catFotosSlots[slotIdx];
+      if (!src) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          catFotosSlots[slotIdx] = optimizarYRecortarFotoStudio(img, 1.18);
+          renderizarSlotsFotoCatalogo();
+          mostrarStudioToast(`🔍 Foto ${slotIdx + 1} acercada y encuadrada`);
+        } catch (_) {
+          mostrarStudioToast('⚠️ Sube la foto desde tu dispositivo para auto-encuadrar');
+        }
+      };
+      img.src = src;
+    }
+
     function renderizarSlotsFotoCatalogo() {
       for (let i = 0; i < 3; i++) {
         const box = document.getElementById(`catSlotBox${i}`);
         if (!box) continue;
         const src = catFotosSlots[i];
         if (src) {
+          const starHtml = i === 0
+            ? `<span style="position:absolute; top:4px; left:4px; background:#F59E0B; color:#FFF; font-size:9px; font-weight:800; padding:1.5px 5px; border-radius:6px;">⭐ Principal</span>`
+            : `<button type="button" onclick="event.stopPropagation(); hacerPrincipalFotoCatalogo(${i})" title="Hacer principal" style="position:absolute; top:4px; left:4px; background:rgba(61,45,36,0.84); color:#FCD34D; border:none; border-radius:6px; padding:2px 5px; font-size:9px; font-weight:800; cursor:pointer;">⭐ Principal</button>`;
+          const zoomHtml = `<button type="button" onclick="event.stopPropagation(); autoEncuadrarFotoCatalogo(${i})" title="Auto-encuadrar / Acercar" style="position:absolute; bottom:4px; left:4px; background:rgba(61,45,36,0.82); color:#FFF; border:none; border-radius:6px; padding:2px 6px; font-size:10px; cursor:pointer;">🔍</button>`;
           box.innerHTML = `
-            <img src="${sanitizeMediaUrl(src)}" alt="Foto ${i + 1}">
+            <img src="${sanitizeMediaUrl(src)}" alt="Foto ${i + 1}" style="object-fit:contain; background:#FFFFFF;">
+            ${starHtml}
+            ${zoomHtml}
             <button type="button" class="cat-photo-remove" onclick="event.stopPropagation(); quitarFotoCatalogoSlot(${i})" title="Quitar foto">✕</button>
           `;
         } else {
@@ -2896,24 +2994,9 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 460;
-          let w = img.naturalWidth || img.width;
-          let h = img.naturalHeight || img.height;
-          if (w > maxDim || h > maxDim) {
-            const ratio = Math.min(maxDim / w, maxDim / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          catFotosSlots[slotIdx] = canvas.toDataURL('image/jpeg', 0.68);
+          catFotosSlots[slotIdx] = optimizarYRecortarFotoStudio(img, 1.0);
           renderizarSlotsFotoCatalogo();
-          mostrarStudioToast(`📷 Foto ${slotIdx + 1} cargada y optimizada`);
+          mostrarStudioToast(`📷 Foto ${slotIdx + 1} auto-encuadrada y optimizada`);
         };
         img.src = e.target.result;
       };

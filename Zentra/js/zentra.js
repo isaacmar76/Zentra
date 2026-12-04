@@ -170,6 +170,8 @@
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
             resolve(canvas.toDataURL('image/jpeg', quality));
           } catch (_) {
@@ -1184,6 +1186,100 @@
     // ==========================================
     let prodFotosSlots = [null, null, null]; // [foto1, foto2, foto3]
 
+    function optimizarYRecortarImagenProducto(img, zoomFactor = 1.0) {
+      const workMax = 640;
+      let sw = img.naturalWidth || img.width;
+      let sh = img.naturalHeight || img.height;
+      if (sw > workMax || sh > workMax) {
+        const r = Math.min(workMax / sw, workMax / sh);
+        sw = Math.max(1, Math.round(sw * r));
+        sh = Math.max(1, Math.round(sh * r));
+      }
+
+      const tmp = document.createElement('canvas');
+      tmp.width = sw;
+      tmp.height = sh;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(img, 0, 0, sw, sh);
+
+      let cropX = 0, cropY = 0, cropW = sw, cropH = sh;
+      try {
+        const px = tctx.getImageData(0, 0, sw, sh).data;
+        const getPx = (x, y) => {
+          const i = (y * sw + x) * 4;
+          return [px[i], px[i + 1], px[i + 2], px[i + 3]];
+        };
+        const corners = [
+          getPx(0, 0),
+          getPx(sw - 1, 0),
+          getPx(0, sh - 1),
+          getPx(sw - 1, sh - 1)
+        ];
+        const transparentBg = corners.filter(c => c[3] < 24).length >= 3;
+        const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+        const refCorner = corners[0];
+        const solidCornerBg = !transparentBg && corners.filter(c => dist(c, refCorner) < 42).length >= 3;
+
+        if (transparentBg || solidCornerBg) {
+          let minX = sw, minY = sh, maxX = -1, maxY = -1;
+          for (let y = 0; y < sh; y += 2) {
+            for (let x = 0; x < sw; x += 2) {
+              const i = (y * sw + x) * 4;
+              const isBg = transparentBg
+                ? px[i + 3] < 24
+                : (px[i + 3] < 24 || (Math.abs(px[i] - refCorner[0]) + Math.abs(px[i + 1] - refCorner[1]) + Math.abs(px[i + 2] - refCorner[2])) < 48);
+              if (!isBg) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX > minX + 16 && maxY > minY + 16) {
+            const bw = maxX - minX;
+            const bh = maxY - minY;
+            const padX = Math.round(bw * 0.06);
+            const padY = Math.round(bh * 0.06);
+            cropX = Math.max(0, minX - padX);
+            cropY = Math.max(0, minY - padY);
+            cropW = Math.min(sw - cropX, bw + padX * 2);
+            cropH = Math.min(sh - cropY, bh + padY * 2);
+          }
+        }
+      } catch (_) {}
+
+      // Aplicar zoom adicional si el usuario pulsó 🔍
+      if (zoomFactor > 1.01) {
+        const nw = Math.max(40, Math.round(cropW / zoomFactor));
+        const nh = Math.max(40, Math.round(cropH / zoomFactor));
+        cropX += Math.round((cropW - nw) / 2);
+        cropY += Math.round((cropH - nh) / 2);
+        cropW = nw;
+        cropH = nh;
+      }
+
+      // Lienzo cuadrado limpio con fondo blanco puro (máx 500px)
+      const outSize = Math.min(500, Math.max(360, Math.max(cropW, cropH)));
+      const out = document.createElement('canvas');
+      out.width = outSize;
+      out.height = outSize;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#FFFFFF';
+      octx.fillRect(0, 0, outSize, outSize);
+
+      const innerPad = Math.round(outSize * 0.04);
+      const box = outSize - innerPad * 2;
+      const scale = Math.min(box / cropW, box / cropH);
+      const dw = Math.round(cropW * scale);
+      const dh = Math.round(cropH * scale);
+      const dx = Math.round((outSize - dw) / 2);
+      const dy = Math.round((outSize - dh) / 2);
+      octx.drawImage(tmp, cropX, cropY, cropW, cropH, dx, dy, dw, dh);
+
+      return out.toDataURL('image/jpeg', 0.76);
+    }
+
     function procesarFotoSlot(slotIdx, input) {
       if (!input.files || !input.files[0]) return;
       const file = input.files[0];
@@ -1191,31 +1287,42 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxDim = 460;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          const b64 = canvas.toDataURL('image/jpeg', 0.65);
+          const b64 = optimizarYRecortarImagenProducto(img, 1.0);
           prodFotosSlots[slotIdx] = b64;
           renderizarPreviewSlot(slotIdx, b64);
-          mostrarRetailToast(`✓ Foto #${slotIdx + 1} optimizada (${Math.round(b64.length / 1024)} KB)`);
+          mostrarRetailToast(`✓ Foto #${slotIdx + 1} auto-encuadrada (${Math.round(b64.length / 1024)} KB)`);
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function autoEncuadrarFotoSlot(slotIdx) {
+      const src = prodFotosSlots[slotIdx];
+      if (!src) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        try {
+          const b64 = optimizarYRecortarImagenProducto(img, 1.18);
+          prodFotosSlots[slotIdx] = b64;
+          renderizarPreviewSlot(slotIdx, b64);
+          mostrarRetailToast(`🔍 Foto #${slotIdx + 1} acercada y encuadrada`);
+        } catch (_) {
+          mostrarRetailToast('⚠️ Esta imagen externa no permite recorte automático; súbela desde tu dispositivo');
+        }
+      };
+      img.onerror = () => mostrarRetailToast('⚠️ No se pudo procesar la foto');
+      img.src = src;
+    }
+
+    function hacerPrincipalFotoSlot(slotIdx) {
+      if (slotIdx === 0 || !prodFotosSlots[slotIdx]) return;
+      const prevMain = prodFotosSlots[0];
+      prodFotosSlots[0] = prodFotosSlots[slotIdx];
+      prodFotosSlots[slotIdx] = prevMain;
+      for (let i = 0; i < 3; i++) renderizarPreviewSlot(i, prodFotosSlots[i]);
+      mostrarRetailToast('⭐ Foto establecida como Imagen Principal');
     }
 
     function quitarFotoSlot(slotIdx) {
@@ -1231,8 +1338,13 @@
       const box = document.getElementById(`slotPreview${slotIdx}`);
       const btnQ = document.getElementById(`btnQuitarSlot${slotIdx}`);
       if (!box) return;
+      box.style.position = 'relative';
       if (src) {
-        box.innerHTML = `<img src="${src}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.parentNode.innerHTML='🛍️';">`;
+        const starHtml = slotIdx === 0
+          ? `<span style="position:absolute; top:3px; left:3px; background:#F59E0B; color:#FFF; font-size:9px; font-weight:800; padding:1.5px 5px; border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,0.2);">⭐ Principal</span>`
+          : `<button type="button" onclick="event.stopPropagation(); hacerPrincipalFotoSlot(${slotIdx})" title="Usar como imagen principal" style="position:absolute; top:3px; left:3px; background:rgba(15,23,42,0.82); color:#FCD34D; border:none; border-radius:6px; padding:2px 6px; font-size:9.5px; font-weight:800; cursor:pointer;">⭐ Principal</button>`;
+        const zoomHtml = `<button type="button" onclick="event.stopPropagation(); autoEncuadrarFotoSlot(${slotIdx})" title="Auto-encuadrar / Acercar producto" style="position:absolute; bottom:3px; right:3px; background:rgba(15,23,42,0.82); color:#FFF; border:none; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:800; cursor:pointer;">🔍</button>`;
+        box.innerHTML = `<img src="${src}" style="width:100%; height:100%; object-fit:contain; background:#FFFFFF;" onerror="this.onerror=null;this.parentNode.innerHTML='🛍️';">${starHtml}${zoomHtml}`;
         if (btnQ) btnQ.style.display = 'inline-block';
       } else {
         box.innerHTML = (slotIdx === 0) ? '🛍️' : '➕';

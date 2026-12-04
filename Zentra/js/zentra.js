@@ -1602,6 +1602,9 @@
 
       const inp = document.getElementById('inpEnlaceProductoDirecto');
       if (inp) inp.value = finalUrl;
+      acortarUrlAutomatico(finalUrl).then((shortUrl) => {
+        if (inp && shortUrl && shortUrl !== finalUrl) inp.value = shortUrl;
+      });
 
       const prevBox = document.getElementById('compProdCardPreview');
       if (prevBox) {
@@ -1875,6 +1878,52 @@
     }
 
     // ==========================================
+    // ACORTADOR AUTOMÁTICO DE ENLACES (is.gd / TinyURL + Caché)
+    // ==========================================
+    async function acortarUrlAutomatico(longUrl) {
+      if (!longUrl || /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(longUrl)) return longUrl;
+      const cacheKey = `zentra_retail_short_${longUrl}`;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached && /^https?:\/\//i.test(cached)) return cached;
+      } catch (_) {}
+
+      const fetchWithTimeout = async (url, ms = 3500) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        try {
+          return await fetch(url, { signal: ctrl.signal });
+        } finally {
+          clearTimeout(t);
+        }
+      };
+
+      try {
+        const r1 = await fetchWithTimeout(`https://is.gd/create.php?format=json&url=${encodeURIComponent(longUrl)}`);
+        if (r1.ok) {
+          const j = await r1.json();
+          if (j && j.shorturl) {
+            try { localStorage.setItem(cacheKey, j.shorturl); } catch (_) {}
+            return j.shorturl;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const r2 = await fetchWithTimeout(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}`);
+        if (r2.ok) {
+          const txt = (await r2.text()).trim();
+          if (/^https?:\/\//i.test(txt)) {
+            try { localStorage.setItem(cacheKey, txt); } catch (_) {}
+            return txt;
+          }
+        }
+      } catch (_) {}
+
+      return longUrl;
+    }
+
+    // ==========================================
     // COMPARTIR CATÁLOGO ONLINE
     // ==========================================
     async function abrirModalCompartirTienda() {
@@ -1884,20 +1933,20 @@
 
       const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
-      // Resolver URL absoluta de la tienda (compatible con subcarpetas de GitHub Pages)
-      const localTiendaUrl = new URL('tienda.html', window.location.href);
-      localTiendaUrl.searchParams.set('biz', currentBizId);
-      const linkLocal = localTiendaUrl.href;
-
-      // Enlace público en producción
-      const defaultDomain = window.location.hostname.includes('github.io') 
-        ? 'https://isaacmar76.github.io/Zentra' 
-        : 'https://zentra-lilac.vercel.app';
-      const linkPublico = `${defaultDomain}/tienda.html?biz=${currentBizId}`;
-      const linkParaCompartir = isLocalhost ? linkPublico : linkLocal;
+      // Resolver URL limpia del catálogo en el dominio actual
+      const cleanUrl = isLocalhost
+        ? `${window.location.origin}/tienda.html?biz=${currentBizId}`
+        : `${window.location.origin}/t/${currentBizId}`;
 
       const inp = document.getElementById('inpEnlaceTiendaPublica');
-      if (inp) inp.value = linkParaCompartir;
+      if (inp) inp.value = cleanUrl;
+
+      // Acortar automáticamente en segundo plano para WhatsApp
+      acortarUrlAutomatico(cleanUrl).then((shortUrl) => {
+        if (inp && shortUrl && shortUrl !== cleanUrl) {
+          inp.value = shortUrl;
+        }
+      });
 
       // Actualizar tarjeta de diagnóstico de la nube
       const box = document.getElementById('boxEstadoCompartirNube');
@@ -1962,9 +2011,11 @@
       document.body.removeChild(inp);
     }
 
-    function compartirTiendaWhatsApp() {
+    async function compartirTiendaWhatsApp() {
       const inp = document.getElementById('inpEnlaceTiendaPublica');
-      const link = inp ? inp.value : `https://isaacmar76.github.io/Zentra/tienda.html?biz=${currentBizId}`;
+      const rawLink = inp ? inp.value : `${window.location.origin}/t/${currentBizId}`;
+      const link = await acortarUrlAutomatico(rawLink);
+      if (inp) inp.value = link;
       const msg = `¡Hola! 👋 Te invito a conocer nuestro catálogo en línea y hacer tus pedidos directamente aquí:\n\n` +
                   `🛍️ *${bizProfile.name || 'Mi Comercio'}*\n` +
                   `🔗 ${link}\n\n` +
@@ -1973,8 +2024,7 @@
       if (navigator.share) {
         navigator.share({
           title: bizProfile.name || 'Catálogo Online',
-          text: msg,
-          url: link
+          text: msg
         }).catch(() => {
           window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
         });

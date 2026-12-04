@@ -3169,7 +3169,51 @@
       mostrarStudioToast('✓ Creación eliminada');
     }
 
+    async function acortarUrlAutomaticoStudio(longUrl) {
+      if (!longUrl || /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(longUrl)) return longUrl;
+      const cacheKey = `${STUDIO_LS_PREFIX}short_${longUrl}`;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached && /^https?:\/\//i.test(cached)) return cached;
+      } catch (_) {}
+
+      const fetchWithTimeout = async (url, ms = 3500) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        try { return await fetch(url, { signal: ctrl.signal }); }
+        finally { clearTimeout(t); }
+      };
+
+      try {
+        const r1 = await fetchWithTimeout(`https://is.gd/create.php?format=json&url=${encodeURIComponent(longUrl)}`);
+        if (r1.ok) {
+          const j = await r1.json();
+          if (j && j.shorturl) {
+            try { localStorage.setItem(cacheKey, j.shorturl); } catch (_) {}
+            return j.shorturl;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const r2 = await fetchWithTimeout(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}`);
+        if (r2.ok) {
+          const txt = (await r2.text()).trim();
+          if (/^https?:\/\//i.test(txt)) {
+            try { localStorage.setItem(cacheKey, txt); } catch (_) {}
+            return txt;
+          }
+        }
+      } catch (_) {}
+
+      return longUrl;
+    }
+
     function obtenerUrlCatalogoPublico(prodId = null) {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (!prodId && !isLocal) {
+        return `${window.location.origin}/c/${currentBizId}`;
+      }
       const base = new URL('catalogo.html', window.location.href);
       base.searchParams.set('biz', currentBizId);
       if (prodId) base.searchParams.set('p', prodId);
@@ -3187,14 +3231,19 @@
         aviso.style.display = isLocal ? 'block' : 'none';
       }
       document.getElementById('modalCompartirCatalogo').style.display = 'flex';
+      const shortUrl = await acortarUrlAutomaticoStudio(url);
+      if (lbl && shortUrl && shortUrl !== url) lbl.innerText = shortUrl;
     }
 
     function cerrarModalCompartirCatalogo() {
       document.getElementById('modalCompartirCatalogo').style.display = 'none';
     }
 
-    function enviarCatalogoPorWhatsApp() {
-      const url = obtenerUrlCatalogoPublico();
+    async function enviarCatalogoPorWhatsApp() {
+      const lbl = document.getElementById('lblUrlCatalogoCompartir');
+      const baseUrl = (lbl && /^https?:\/\//i.test(lbl.innerText.trim())) ? lbl.innerText.trim() : obtenerUrlCatalogoPublico();
+      const url = await acortarUrlAutomaticoStudio(baseUrl);
+      if (lbl) lbl.innerText = url;
       const msg = `✨ *${bizProfile.name || 'Nuestro Taller'}*\n\n` +
                   `Te comparto nuestro catálogo actualizado para que veas nuestras creaciones y hagas tu pedido directo:\n` +
                   `👉 ${url}\n\n` +
@@ -3203,10 +3252,13 @@
     }
 
     async function copiarEnlaceCatalogo() {
-      const url = obtenerUrlCatalogoPublico();
+      const lbl = document.getElementById('lblUrlCatalogoCompartir');
+      const baseUrl = (lbl && /^https?:\/\//i.test(lbl.innerText.trim())) ? lbl.innerText.trim() : obtenerUrlCatalogoPublico();
+      const url = await acortarUrlAutomaticoStudio(baseUrl);
+      if (lbl) lbl.innerText = url;
       try {
         await navigator.clipboard.writeText(url);
-        mostrarStudioToast('📋 Enlace del catálogo copiado');
+        mostrarStudioToast('📋 Enlace corto del catálogo copiado');
       } catch (_) {
         mostrarStudioToast('⚠️ No se pudo copiar automáticamente');
       }
@@ -3220,7 +3272,7 @@
       const prod = catalog.find(x => String(x.id) === String(id));
       if (!prod) return;
       await persistirDatosStudio();
-      const url = obtenerUrlCatalogoPublico(prod.id);
+      const url = await acortarUrlAutomaticoStudio(obtenerUrlCatalogoPublico(prod.id));
       const precio = (Number(prod.price) || 0).toLocaleString('es-CO');
       const msg = `✨ *${prod.name}* — *${bizProfile.name || 'Taller'}*\n` +
                   `💰 Precio: *$${precio} COP*\n` +

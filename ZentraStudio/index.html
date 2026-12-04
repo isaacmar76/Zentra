@@ -591,11 +591,30 @@
           <input type="url" id="catItemPhotoInp" placeholder="https://ejemplo.com/foto.jpg">
         </div>
 
-        <button type="submit" class="btn-submit-modal">
-          <span class="material-symbols-outlined" style="font-size:18px;">save</span>
-          <span>Guardar en Catálogo</span>
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+          <button type="button" class="btn-tm-sub" onclick="abrirVistaPreviaProductoCliente()" style="flex:1; min-width:140px; justify-content:center; border-color:var(--primary); color:var(--primary); background:var(--primary-soft);">
+            <span>👁️ Vista previa cliente</span>
+          </button>
+          <button type="submit" class="btn-submit-modal" style="flex:1.2; min-width:150px; margin-top:0;">
+            <span class="material-symbols-outlined" style="font-size:18px;">save</span>
+            <span>Guardar en Catálogo</span>
+          </button>
+        </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VISTA PREVIA EN PANTALLA DEL CLIENTE (ANTES DE GUARDAR) -->
+  <div class="modal-overlay" id="modalVistaPreviaCliente" style="z-index:9600;">
+    <div class="modal-box" style="max-width:410px;">
+      <div class="modal-header">
+        <div class="modal-title">👁️ Así lo verá tu cliente</div>
+        <button type="button" class="modal-close" onclick="cerrarVistaPreviaProductoCliente()">✕</button>
+      </div>
+      <div id="vistaPreviaClienteBody"></div>
+      <button type="button" class="btn-tm-sub" onclick="cerrarVistaPreviaProductoCliente()" style="width:100%; justify-content:center; margin-top:14px; padding:11px;">
+        <span>← Volver a editar foto o datos</span>
+      </button>
     </div>
   </div>
 

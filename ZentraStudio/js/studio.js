@@ -3019,6 +3019,78 @@
       document.getElementById('modalItemCatalogo').style.display = 'none';
     }
 
+    let previewStudioFotos = [];
+    let previewStudioFotoIdx = 0;
+
+    function abrirVistaPreviaProductoCliente() {
+      const name = (document.getElementById('catItemNameInp')?.value || '').trim() || 'Nombre de la Creación';
+      const cat = (document.getElementById('catItemCatInp')?.value || '').trim() || 'Taller';
+      const price = Number(document.getElementById('catItemPriceInp')?.value) || 0;
+      const prepTime = (document.getElementById('catItemPrepInp')?.value || '').trim();
+      const desc = (document.getElementById('catItemDescInp')?.value || '').trim();
+      const photoUrl = (document.getElementById('catItemPhotoInp')?.value || '').trim();
+
+      const imgs = catFotosSlots.filter(Boolean);
+      if (imgs.length === 0 && /^https?:\/\//i.test(photoUrl)) imgs.push(photoUrl);
+      previewStudioFotos = imgs;
+      previewStudioFotoIdx = 0;
+
+      const box = document.getElementById('vistaPreviaClienteBody');
+      if (box) {
+        const mainPhoto = previewStudioFotos[0] ? sanitizeMediaUrl(previewStudioFotos[0]) : '';
+        const thumbsHtml = previewStudioFotos.length > 1
+          ? `<div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">${previewStudioFotos.map((s, i) => `
+              <img class="prev-stu-thumb" src="${sanitizeMediaUrl(s)}" onclick="cambiarFotoVistaPreviaCliente(${i})" style="width:50px; height:50px; object-fit:contain; background:#FFF; border-radius:10px; border:2px solid ${i === 0 ? 'var(--primary)' : 'var(--border)'}; cursor:pointer;">
+            `).join('')}</div>`
+          : '';
+
+        box.innerHTML = `
+          <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">1. En el catálogo (tarjeta)</div>
+          <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:14px; padding:10px; display:flex; gap:10px; align-items:center; margin-bottom:14px;">
+            <div style="width:74px; height:74px; border-radius:12px; background:#FAF5EF; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+              ${mainPhoto ? `<img src="${mainPhoto}" style="width:100%; height:100%; object-fit:contain; background:#FFF;">` : '<span style="font-size:28px;">🎨</span>'}
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:800; font-size:13px; color:var(--text); line-height:1.2;">${escapeHtml(name)}</div>
+              ${prepTime ? `<div style="margin-top:3px;"><span style="font-size:9.5px; font-weight:700; background:var(--primary-soft); color:var(--primary); padding:1px 6px; border-radius:6px;">⏱️ ${escapeHtml(prepTime)}</span></div>` : ''}
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+                <span style="font-weight:800; font-size:13.5px; color:var(--primary);">$${price.toLocaleString('es-CO')} COP</span>
+                <span style="background:var(--primary); color:#FFF; font-size:10.5px; font-weight:800; padding:4px 9px; border-radius:8px;">+ Carrito</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">2. Ficha ampliada (al tocar el producto)</div>
+          <div style="background:#FAF5EF; border:1px solid var(--border); border-radius:16px; padding:12px; text-align:center;">
+            <div style="width:100%; max-width:250px; height:220px; margin:0 auto; background:#FFFFFF; border:1px solid var(--border); border-radius:14px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+              ${mainPhoto ? `<img id="prevStuMainImg" src="${mainPhoto}" style="width:100%; height:100%; object-fit:contain;">` : '<span style="font-size:48px;">🎨</span>'}
+            </div>
+            ${thumbsHtml}
+            <div style="text-align:left; margin-top:10px;">
+              <span style="font-size:10px; font-weight:800; color:var(--primary); background:var(--primary-soft); padding:2px 8px; border-radius:8px;">${escapeHtml(cat)}</span>
+              <div style="font-weight:800; font-size:15px; color:var(--text); margin-top:4px;">${escapeHtml(name)}</div>
+              <div style="font-weight:800; font-size:16px; color:var(--primary); margin-top:2px;">$${price.toLocaleString('es-CO')} COP</div>
+              ${desc ? `<div style="font-size:11.5px; color:var(--text-muted); margin-top:4px; line-height:1.4;">${escapeHtml(desc)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('modalVistaPreviaCliente').style.display = 'flex';
+    }
+
+    function cambiarFotoVistaPreviaCliente(idx) {
+      previewStudioFotoIdx = idx;
+      const img = document.getElementById('prevStuMainImg');
+      if (img && previewStudioFotos[idx]) img.src = previewStudioFotos[idx];
+      document.querySelectorAll('.prev-stu-thumb').forEach((el, i) => {
+        el.style.borderColor = i === idx ? 'var(--primary)' : 'var(--border)';
+      });
+    }
+
+    function cerrarVistaPreviaProductoCliente() {
+      document.getElementById('modalVistaPreviaCliente').style.display = 'none';
+    }
+
     function editarItemCatalogo(id) {
       const it = catalog.find(x => x.id === id);
       if (!it) return;

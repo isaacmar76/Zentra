@@ -12,19 +12,37 @@
 
     let fbApp = null;
     let fbDb = null;
+    let fbAuth = null;
+    let fbAuthReadyPromise = null;
 
     try {
       if (typeof firebase !== 'undefined') {
         fbApp = firebase.initializeApp(firebaseConfig, 'zentraAppInstance');
         fbDb = fbApp.firestore();
         if (fbApp.auth) {
-          fbApp.auth().signInAnonymously().catch(err => {
+          fbAuth = fbApp.auth();
+          fbAuthReadyPromise = fbAuth.signInAnonymously().catch(err => {
             console.warn('Autenticación anónima opcional:', err);
+            return null;
           });
         }
       }
     } catch (e) {
       console.warn('Firebase Retail Init:', e);
+    }
+
+    async function asegurarSesionFirebase() {
+      if (!fbAuth) return null;
+      if (fbAuth.currentUser) return fbAuth.currentUser;
+      try {
+        if (fbAuthReadyPromise) await fbAuthReadyPromise;
+        if (fbAuth.currentUser) return fbAuth.currentUser;
+        const cred = await fbAuth.signInAnonymously();
+        return cred.user || null;
+      } catch (err) {
+        console.warn('Error esperando sesión Firebase:', err);
+        return null;
+      }
     }
 
     // ==========================================
@@ -277,6 +295,7 @@
 
     async function cargarDatosRetail() {
       actualizarIndicadorSync('Sincronizando...');
+      await asegurarSesionFirebase();
 
       // 1. Cargar desde Firestore (con protección de cambios locales recientes)
       let loadedFromCloud = false;
@@ -415,6 +434,7 @@
 
     async function persistirDatosRetail() {
       actualizarIndicadorSync('Guardando... ⏳');
+      await asegurarSesionFirebase();
       let cloudOk = false;
       let firestoreError = null;
 
@@ -2474,7 +2494,11 @@
       document.getElementById('modalOnboardingZentra').style.display = 'none';
       await cargarDatosRetail();
       verificarBloqueoPinAlIniciar();
-      mostrarRetailToast('☁️ Tienda conectada');
+      if (bizProfile && bizProfile.name && bizProfile.name !== 'Mi Tienda') {
+        mostrarRetailToast(`☁️ Tienda "${bizProfile.name}" conectada (${inventory.length} producto(s))`);
+      } else {
+        mostrarRetailToast('⚠️ Código conectado, pero sin datos aún en la nube. Toca Sincronizar en el PC donde la creaste.');
+      }
     }
 
     async function copiarEnlaceAccesoTienda() {

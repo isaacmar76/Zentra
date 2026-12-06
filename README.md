@@ -23,3 +23,4 @@ node Zentra/serve.js         # http://localhost:3002
 ```
 
 *(Nota: el código histórico previo a la separación modular se conserva como respaldo en el tag de Git `v0-legacy-backup`).*
+

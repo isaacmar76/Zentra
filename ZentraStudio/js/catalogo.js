@@ -172,7 +172,7 @@
           storeData = {
             bizId: bizId,
             name: p.name || 'Zentra Studio',
-            owner: p.owner || (isTm ? 'Tatiana Marín' : ''),
+            owner: p.owner || (isTm ? 'Tatiana Meriño' : ''),
             phone: p.phone || (isTm ? '3124567890' : ''),
             nequi: p.nequi || (isTm ? '3124567890' : ''),
             daviplata: p.daviplata || '',

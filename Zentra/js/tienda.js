@@ -101,7 +101,7 @@
               storeData = {
                 bizId: bizId,
                 name: p.name || (isTm ? 'TM Diseños Creativos' : 'Tienda Oficial'),
-                owner: p.owner || (isTm ? 'Tatiana Marín' : ''),
+                owner: p.owner || (isTm ? 'Tatiana Meriño' : ''),
                 phone: p.phone || (isTm ? '3124567890' : ''),
                 nequi: p.nequi || (isTm ? '3124567890' : ''),
                 daviplata: p.daviplata || '',
@@ -131,7 +131,7 @@
             storeData = {
               bizId: bizId,
               name: data.name || (isTm ? 'TM Diseños Creativos' : 'Tienda Oficial'),
-              owner: data.owner || (isTm ? 'Tatiana Marín' : ''),
+              owner: data.owner || (isTm ? 'Tatiana Meriño' : ''),
               phone: data.phone || (isTm ? '3124567890' : ''),
               nequi: data.nequi || (isTm ? '3124567890' : ''),
               daviplata: data.daviplata || '',
@@ -173,7 +173,7 @@
           storeData = {
             bizId: bizId,
             name: p.name || (isTm ? 'TM Diseños Creativos' : 'Tienda Oficial'),
-            owner: p.owner || (isTm ? 'Tatiana Marín' : ''),
+            owner: p.owner || (isTm ? 'Tatiana Meriño' : ''),
             phone: p.phone || (isTm ? '3124567890' : ''),
             nequi: p.nequi || (isTm ? '3124567890' : ''),
             daviplata: p.daviplata || '',

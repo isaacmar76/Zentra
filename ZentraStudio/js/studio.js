@@ -104,7 +104,7 @@
     let bizProfile = {
       id: 'biz_tm_disenos',
       name: 'TM Diseños Creativos',
-      owner: 'Tatiana Marín',
+      owner: 'Tatiana Meriño',
       phone: '3124567890',
       nequi: '3124567890',
       daviplata: '',

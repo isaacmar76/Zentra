@@ -65,7 +65,7 @@ Centraliza en un solo lugar el ciclo completo del taller:
 ---
 
 ## 5. Caso Piloto Validado
-* **Taller Piloto:** *TM Diseños Creativos* (Tatiana Marín — Papelería creativa, toppers y cajas personalizadas).
+* **Taller Piloto:** *TM Diseños Creativos* (Tatiana Meriño — Papelería creativa, toppers y cajas personalizadas).
 * **Validación real:** flujos afinados con feedback directo de operación diaria en celular y PC (cotizaciones rápidas, sticker de pagos, visibilidad de tareas pendientes, catálogo web con Instagram y conversión de pedidos).
 
 ---

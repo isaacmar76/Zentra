@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zentra-retail-v2';
+const CACHE_NAME = 'zentra-retail-v3';
 const ASSETS = [
   './',
   './index.html',

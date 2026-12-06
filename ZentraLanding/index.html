@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ecosistema Zentra — Software práctico para negocios reales</title>
+  <meta name="description" content="Descubre el Ecosistema Zentra: Zentra Studio para talleres creativos, Zentra para tiendas retail y catálogo online, y los próximos lanzamientos ZentraBarber y ZentraDental.">
+  <link rel="icon" type="image/png" href="img/icon-192.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#0F172A',
+            'on-primary': '#FFFFFF',
+            'primary-hover': '#1E293B',
+            'primary-container': '#EFF4FF',
+            'on-primary-container': '#0F172A',
+            'surface': '#F8FAFC',
+            'surface-lowest': '#FFFFFF',
+            'surface-low': '#F1F5F9',
+            'on-surface': '#0F172A',
+            'on-surface-muted': '#475569',
+            'on-surface-subtle': '#64748B',
+            'outline': '#CBD5E1',
+            'outline-subtle': '#E2E8F0',
+            'zentra-studio': '#B37070',
+            'zentra-studio-action': '#894D4E',
+            'on-zentra-studio-action': '#FFFFFF',
+            'zentra-studio-container': '#FFEDEC',
+            'on-zentra-studio-container': '#522122',
+            'zentra-retail': '#006C46',
+            'on-zentra-retail': '#FFFFFF',
+            'zentra-retail-container': '#E6F6EE',
+            'on-zentra-retail-container': '#003822',
+            'zentra-barber': '#1E293B',
+            'on-zentra-barber': '#FFFFFF',
+            'zentra-barber-amber': '#D97706',
+            'zentra-barber-container': '#FFEDE3',
+            'on-zentra-barber-container': '#4D2600',
+            'zentra-dental': '#0284C7',
+            'zentra-dental-action': '#0369A1',
+            'on-zentra-dental-action': '#FFFFFF',
+            'zentra-dental-container': '#E7F2FF',
+            'on-zentra-dental-container': '#003351',
+            'success': '#006C46',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#003822',
+            'warning': '#AE5F05',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#4D2600'
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '12px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            '2xl': '24px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'card-pad': '32px',
+            'section-y': '80px',
+            'page-margin': '24px'
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Poppins"', 'sans-serif'],
+            'label': ['"Poppins"', 'sans-serif']
+          },
+          fontSize: {
+            'display-xl': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '800' }],
+            'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+            'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.7px', fontWeight: '700' }],
+            'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }]
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '280ms'
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-surface">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Sticky Top Navbar -->
+    <header class="sticky top-0 z-40 bg-surface-lowest/85 backdrop-blur-md border-b border-outline-subtle">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-sm md:gap-gutter-lg">
+        <!-- Brand Logo Original + Pill -->
+        <a href="#" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <img src="img/icon-192.png" alt="Logo Zentra" class="w-9 h-9 rounded-md object-cover shadow-sm shrink-0">
+          <span class="font-display text-title-lg text-on-surface tracking-tight">Zentra</span>
+          <span role="status" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-low border border-outline-subtle text-on-surface-muted font-label text-label-md shrink-0">
+            Ecosistema
+          </span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#apps-activas" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            Apps Activas
+          </a>
+          <a href="#proximos-lanzamientos" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            Próximos Lanzamientos
+          </a>
+          <a href="#por-que-zentra" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            Por qué Zentra
+          </a>
+        </nav>
+
+        <!-- Right Side: Env Switcher (local only) + CTA -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div id="envSwitch" class="inline-flex items-center p-1 rounded-full bg-surface-low border border-outline-subtle" title="Alternar entre enlaces en la nube y servidores locales de prueba">
+            <button type="button" data-env="prod" class="env-btn px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">
+              ☁️ Nube
+            </button>
+            <button type="button" data-env="local" class="env-btn px-2.5 py-1 rounded-full text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              💻 Local
+            </button>
+          </div>
+
+          <a href="#apps-activas" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 rounded-md font-label text-label-lg shadow-sm whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            Probar Apps
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 2. Hero Section: Centered Executive Stage + Interactive Product Showcase -->
+      <section class="relative bg-surface-lowest border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-page-margin pt-12 pb-16 md:pt-16 md:pb-section-y flex flex-col items-center text-center gap-gutter-lg">
+
+          <!-- Live Status Badge -->
+          <div role="status" class="inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-full bg-zentra-retail-container border border-outline-subtle text-on-zentra-retail-container font-label text-label-md">
+            <span class="w-2 h-2 rounded-full bg-zentra-retail shrink-0" aria-hidden="true"></span>
+            <span>2 apps en vivo listas para probar · 2 en camino</span>
+          </div>
+
+          <!-- Bold Headline -->
+          <h1 class="font-display text-display-xl-mobile md:text-display-xl text-on-surface text-balance max-w-4xl">
+            Una app diseñada para tu tipo de negocio, sin complicaciones
+          </h1>
+
+          <!-- Subtitle -->
+          <p class="font-body text-body-md md:text-body-lg text-on-surface-muted text-pretty max-w-2xl">
+            Cada vertical del Ecosistema Zentra funciona 100% independiente: gestión diaria, catálogo web conectado a WhatsApp y control financiero desde tu celular o computador.
+          </p>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
+            <a href="#apps-activas" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary hover:bg-primary-hover px-5 py-2.5 rounded-md font-label text-label-lg shadow-sm whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <span>Probar apps activas</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+
+            <a href="#proximos-lanzamientos" class="inline-flex items-center justify-center gap-gutter-sm bg-surface-lowest text-on-surface border border-outline hover:bg-surface-low px-5 py-2.5 rounded-md font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <span>Ver próximos lanzamientos</span>
+            </a>
+          </div>
+
+          <!-- Executive Trust Strip -->
+          <div class="flex flex-wrap items-center justify-center gap-x-gutter-xl gap-y-gutter-sm pt-gutter-xs text-on-surface-muted">
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-zentra-retail" aria-hidden="true">verified</span>
+              Pilotos reales operando hoy
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-zentra-retail" aria-hidden="true">install_mobile</span>
+              Instalable en celular y PC
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-zentra-retail" aria-hidden="true">chat</span>
+              Pedidos directos a WhatsApp
+            </span>
+          </div>
+
+          <!-- Interactive Dual-Device Product Stage -->
+          <div class="w-full max-w-5xl mt-gutter-lg text-left">
+            <div class="bg-surface border border-outline-subtle rounded-2xl p-gutter-md md:p-gutter-lg shadow-lg">
+
+              <!-- Stage Switcher Bar -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-md mb-gutter-md border-b border-outline-subtle">
+                <div class="inline-flex items-center p-1 rounded-lg bg-surface-low border border-outline-subtle self-start" role="tablist" aria-label="Vista previa de aplicaciones">
+                  <button type="button" id="tab-retail" role="tab" aria-selected="true" onclick="switchPreview('retail')" class="px-4 py-1.5 rounded-md bg-surface-lowest text-on-surface shadow-sm font-label text-label-md transition-colors duration-state-change ease-state-change">
+                    Zentra · Retail &amp; POS
+                  </button>
+                  <button type="button" id="tab-studio" role="tab" aria-selected="false" onclick="switchPreview('studio')" class="px-4 py-1.5 rounded-md text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+                    Zentra Studio · Talleres
+                  </button>
+                </div>
+
+                <span class="font-label text-label-md text-on-surface-muted flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-zentra-retail" aria-hidden="true"></span>
+                  Vista interactiva en escritorio y celular
+                </span>
+              </div>
+
+              <!-- Panel 1: Zentra Retail & POS -->
+              <div id="preview-retail" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+                <!-- Desktop POS Mockup -->
+                <div class="lg:col-span-8 bg-surface-lowest border border-outline-subtle rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-subtle">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-8 h-8 rounded-md bg-zentra-retail text-on-zentra-retail flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
+                      </div>
+                      <span class="font-title text-title-md text-on-surface">Bettere Life · Punto de Venta</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-zentra-retail-container text-on-zentra-retail-container font-label text-label-md">Caja abierta</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                    <div class="bg-surface rounded-lg p-gutter-md border border-outline-subtle flex flex-col gap-1">
+                      <span class="font-label text-label-md text-on-surface-muted">Ventas de hoy</span>
+                      <span class="font-headline text-headline-md text-on-surface tabular-nums">$1.840.000</span>
+                    </div>
+                    <div class="bg-surface rounded-lg p-gutter-md border border-outline-subtle flex flex-col gap-1">
+                      <span class="font-label text-label-md text-on-surface-muted">Pedidos WhatsApp</span>
+                      <span class="font-headline text-headline-md text-zentra-retail tabular-nums">24 hoy</span>
+                    </div>
+                    <div class="bg-surface rounded-lg p-gutter-md border border-outline-subtle flex flex-col gap-1">
+                      <span class="font-label text-label-md text-on-surface-muted">Balance neto</span>
+                      <span class="font-headline text-headline-md text-on-surface tabular-nums">$1.390.500</span>
+                    </div>
+                  </div>
+
+                  <div class="bg-surface-low rounded-lg p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-lg text-on-surface">Enlace corto de tienda listo para compartir</span>
+                      <span class="font-body text-body-sm text-on-surface-muted">Catálogo Bettere Life · Inventario con 3 fotos y zoom</span>
+                    </div>
+                    <span class="self-start sm:self-auto px-3 py-1 rounded-md bg-zentra-retail text-on-zentra-retail font-label text-label-md shrink-0">Catálogo en vivo</span>
+                  </div>
+                </div>
+
+                <!-- Mobile WhatsApp Order Mockup -->
+                <div class="lg:col-span-4 bg-primary text-on-primary rounded-xl p-gutter-lg shadow-md flex flex-col justify-between gap-gutter-md">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="font-label text-label-md text-on-primary/80">Vista Celular (PWA)</span>
+                    <span class="material-symbols-outlined text-[18px] text-on-primary/80" aria-hidden="true">smartphone</span>
+                  </div>
+                  <div class="bg-surface-lowest text-on-surface rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                      <span class="font-label text-label-md text-zentra-retail">Nuevo pedido web</span>
+                      <span class="font-label text-label-md text-on-surface-muted tabular-nums">#894</span>
+                    </div>
+                    <p class="font-title text-title-md text-on-surface">Vitamina E + Selenio x2</p>
+                    <p class="font-body text-body-sm text-on-surface-muted tabular-nums">Total: $148.000 · Pago Nequi</p>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm text-on-primary/90">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                    <span class="font-label text-label-md">Confirmado directo por WhatsApp</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 2: Zentra Studio (hidden by default) -->
+              <div id="preview-studio" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+                <!-- Desktop Studio Pipeline Mockup -->
+                <div class="lg:col-span-8 bg-surface-lowest border border-outline-subtle rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-subtle">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-8 h-8 rounded-md bg-zentra-studio-action text-on-zentra-studio-action flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">design_services</span>
+                      </div>
+                      <span class="font-title text-title-md text-on-surface">TM Diseños Creativos · Proyectos</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-zentra-studio-container text-on-zentra-studio-container font-label text-label-md">6 pedidos activos</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                    <div class="bg-surface rounded-lg p-gutter-md border border-outline-subtle flex flex-col gap-1">
+                      <span class="font-label text-label-md text-on-surface-muted">En diseño</span>
+                      <span class="font-headline text-headline-md text-on-surface tabular-nums">3 pedidos</span>
+                    </div>
+                    <div class="bg-surface rounded-lg p-gutter-md border border-outline-subtle flex flex-col gap-1">
+                      <span class="font-label text-label-md text-on-surface-muted">En producción</span>
+                      <span class="font-headline text-headline-md text-zentra-studio-action tabular-nums">2 pedidos</span>
+                    </div>
+                    <div class="bg-surface rounded-lg p-gutter-md border border-outline-subtle flex flex-col gap-1">
+                      <span class="font-label text-label-md text-on-surface-muted">Listos para entrega</span>
+                      <span class="font-headline text-headline-md text-zentra-retail tabular-nums">1 pedido</span>
+                    </div>
+                  </div>
+
+                  <div class="bg-zentra-studio-container rounded-lg p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-lg text-on-zentra-studio-container">Sticker Pro Nequi / Daviplata incluido</span>
+                      <span class="font-body text-body-sm text-on-zentra-studio-container">Comparte tus medios de pago y estado del proyecto en 1 clic</span>
+                    </div>
+                    <span class="self-start sm:self-auto px-3 py-1 rounded-md bg-zentra-studio-action text-on-zentra-studio-action font-label text-label-md shrink-0">Catálogo 3 fotos</span>
+                  </div>
+                </div>
+
+                <!-- Mobile Studio Mockup -->
+                <div class="lg:col-span-4 bg-primary text-on-primary rounded-xl p-gutter-lg shadow-md flex flex-col justify-between gap-gutter-md">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="font-label text-label-md text-on-primary/80">Vista Celular (PWA)</span>
+                    <span class="material-symbols-outlined text-[18px] text-on-primary/80" aria-hidden="true">smartphone</span>
+                  </div>
+                  <div class="bg-surface-lowest text-on-surface rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                      <span class="font-label text-label-md text-zentra-studio-action">Pedido web en vivo</span>
+                      <span class="font-label text-label-md text-on-surface-muted tabular-nums">#412</span>
+                    </div>
+                    <p class="font-title text-title-md text-on-surface">Topper + Caja Personalizada</p>
+                    <p class="font-body text-body-sm text-on-surface-muted tabular-nums">Abono 50% · Control de caja al día</p>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm text-on-primary/90">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+                    <span class="font-label text-label-md">Piloto Tatiana Meriño</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. Section 1 — Nuestras aplicaciones activas -->
+      <section id="apps-activas" class="max-w-7xl mx-auto px-page-margin py-16 md:py-section-y">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-10">
+          <div class="flex flex-col gap-gutter-sm max-w-2xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Nuestras aplicaciones activas
+            </h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Listas para usar hoy mismo. Entra a nuestros entornos piloto reales o crea el espacio de tu negocio sin configuraciones técnicas.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+
+          <!-- Card 1: Zentra Studio -->
+          <article class="h-full bg-surface-lowest border border-outline-subtle rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-surface-enter flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-zentra-studio"></div>
+
+            <div class="p-gutter-lg md:p-card-pad flex-1 flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-lg">
+                <!-- Header -->
+                <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md">
+                    <div class="w-12 h-12 rounded-xl bg-zentra-studio-container text-on-zentra-studio-container flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">design_services</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                      <h3 class="font-headline text-headline-md text-on-surface">Zentra Studio</h3>
+                      <p class="font-body text-body-sm text-on-surface-muted">Talleres creativos, diseño y proyectos</p>
+                    </div>
+                  </div>
+
+                  <span role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    ACTIVA
+                  </span>
+                </header>
+
+                <!-- Pilot Badge -->
+                <div class="inline-flex items-center gap-gutter-sm px-3.5 py-2 rounded-lg bg-zentra-studio-container text-on-zentra-studio-container">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">verified</span>
+                  <span class="font-label text-label-md">Piloto activo: TM Diseños Creativos · Tatiana Meriño</span>
+                </div>
+
+                <!-- Key Features -->
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-studio shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Gestión de proyectos por estado</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-studio shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Catálogo 3 fotos con vista previa real</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-studio shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Pedidos web en vivo</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-studio shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Sticker Pro Nequi/Daviplata</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-studio shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Caja y gastos</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-studio shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Instalable como app</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Real Action Links -->
+              <footer class="flex flex-wrap items-center gap-gutter-sm pt-gutter-lg border-t border-outline-subtle">
+                <a id="link-studio-app" href="https://zentra-studio-one.vercel.app/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs bg-zentra-studio-action text-on-zentra-studio-action hover:opacity-90 px-5 py-2.5 rounded-md font-label text-label-lg shadow-sm transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span>Abrir Zentra Studio</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                </a>
+
+                <a id="link-studio-catalog" href="https://zentra-studio-one.vercel.app/catalogo?biz=biz_tm_disenos" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-lowest text-on-surface border border-outline hover:bg-surface-low px-4 py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span>Catálogo TM Diseños</span>
+                </a>
+
+                <a id="link-studio-pitch" href="https://zentra-studio-one.vercel.app/pitch" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface hover:bg-surface-low px-3.5 py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
+                  <span>Ver Video Pitch</span>
+                </a>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Card 2: Zentra (Retail & POS) -->
+          <article class="h-full bg-surface-lowest border border-outline-subtle rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-surface-enter flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-zentra-retail"></div>
+
+            <div class="p-gutter-lg md:p-card-pad flex-1 flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-lg">
+                <!-- Header -->
+                <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md">
+                    <div class="w-12 h-12 rounded-xl bg-zentra-retail-container text-on-zentra-retail-container flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">point_of_sale</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                      <h3 class="font-headline text-headline-md text-on-surface">Zentra</h3>
+                      <p class="font-body text-body-sm text-on-surface-muted">Tiendas retail, punto de venta y catálogo online</p>
+                    </div>
+                  </div>
+
+                  <span role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    ACTIVA
+                  </span>
+                </header>
+
+                <!-- Pilot Badge -->
+                <div class="inline-flex items-center gap-gutter-sm px-3.5 py-2 rounded-lg bg-zentra-retail-container text-on-zentra-retail-container">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">verified</span>
+                  <span class="font-label text-label-md">Tienda piloto: Bettere Life</span>
+                </div>
+
+                <!-- Key Features -->
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-retail shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Punto de venta (POS) ágil</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-retail shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Inventario con 3 fotos y zoom</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-retail shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Tienda online con enlace corto a WhatsApp</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-retail shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Marca propia</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-retail shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Control de caja y gastos</span>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-zentra-retail shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface">Multi-tienda independiente</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Real Action Links -->
+              <footer class="flex flex-wrap items-center gap-gutter-sm pt-gutter-lg border-t border-outline-subtle">
+                <a id="link-retail-bettere" href="https://zentra-pos.vercel.app/?biz=retail_1796412692442_n0mln" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs bg-zentra-retail text-on-zentra-retail hover:opacity-90 px-5 py-2.5 rounded-md font-label text-label-lg shadow-sm transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span>Abrir Bettere Life</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                </a>
+
+                <a id="link-retail-catalog" href="https://zentra-pos.vercel.app/t/retail_1796412692442_n0mln" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-lowest text-on-surface border border-outline hover:bg-surface-low px-4 py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span>Tienda Bettere Life</span>
+                </a>
+
+                <a id="link-retail-new" href="https://zentra-pos.vercel.app/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs text-on-surface-muted hover:text-on-surface hover:bg-surface-low px-3.5 py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_business</span>
+                  <span>Crear Tienda Nueva</span>
+                </a>
+              </footer>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 4. Section 2 — Próximos Lanzamientos -->
+      <section id="proximos-lanzamientos" class="bg-surface-low border-y border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-page-margin py-16 md:py-section-y">
+          <div class="flex flex-col gap-gutter-sm mb-10 max-w-2xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Próximos Lanzamientos
+            </h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Verticales especializadas en fase final de construcción. Asegura acceso anticipado y beneficios de lanzamiento para tu negocio.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+
+            <!-- Card 3: ZentraBarber -->
+            <article class="h-full bg-surface-lowest border border-outline-subtle rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+              <div class="h-1.5 w-full bg-zentra-barber-amber"></div>
+              <div class="p-gutter-lg md:p-card-pad flex-1 flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-gutter-md">
+                  <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-md">
+                      <div class="w-12 h-12 rounded-xl bg-zentra-barber text-on-zentra-barber flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[24px] text-zentra-barber-amber" aria-hidden="true">content_cut</span>
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <h3 class="font-headline text-headline-md text-on-surface">ZentraBarber</h3>
+                        <p class="font-body text-body-sm text-on-surface-muted">Barberías y salones de estilo</p>
+                      </div>
+                    </div>
+
+                    <span role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md shrink-0">
+                      <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                      PRÓXIMAMENTE
+                    </span>
+                  </header>
+
+                  <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                    Agenda 24/7 por barbero, recordatorios WhatsApp, cálculo de comisiones, venta de productos y caja diaria.
+                  </p>
+                </div>
+
+                <footer class="pt-gutter-md border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
+                  <button type="button" onclick="openWaitlist('ZentraBarber', 'Déjanos el nombre de tu barbería y WhatsApp para activar tu prueba piloto apenas lancemos.')" class="inline-flex items-center justify-center gap-gutter-xs bg-zentra-barber text-on-zentra-barber hover:opacity-90 px-5 py-2.5 rounded-md font-label text-label-lg shadow-sm transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <span>Quiero acceso anticipado</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </footer>
+              </div>
+            </article>
+
+            <!-- Card 4: ZentraDental -->
+            <article class="h-full bg-surface-lowest border border-outline-subtle rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+              <div class="h-1.5 w-full bg-zentra-dental"></div>
+              <div class="p-gutter-lg md:p-card-pad flex-1 flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-gutter-md">
+                  <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-md">
+                      <div class="w-12 h-12 rounded-xl bg-zentra-dental-container text-on-zentra-dental-container flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[24px] text-zentra-dental" aria-hidden="true">medical_services</span>
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <h3 class="font-headline text-headline-md text-on-surface">ZentraDental</h3>
+                        <p class="font-body text-body-sm text-on-surface-muted">Consultorios odontológicos y clínicas</p>
+                      </div>
+                    </div>
+
+                    <span role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md shrink-0">
+                      <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                      PRÓXIMAMENTE
+                    </span>
+                  </header>
+
+                  <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                    Agenda clínica y confirmaciones, planes de tratamiento con abonos, historial de pagos y control por especialista.
+                  </p>
+                </div>
+
+                <footer class="pt-gutter-md border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
+                  <button type="button" onclick="openWaitlist('ZentraDental', 'Únete a la lista prioritaria para clínicas y consultorios odontológicos.')" class="inline-flex items-center justify-center gap-gutter-xs bg-zentra-dental-action text-on-zentra-dental-action hover:opacity-90 px-5 py-2.5 rounded-md font-label text-label-lg shadow-sm transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <span>Quiero acceso anticipado</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </footer>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Section 3 — Por qué el Ecosistema Zentra -->
+      <section id="por-que-zentra" class="max-w-7xl mx-auto px-page-margin py-16 md:py-section-y">
+        <div class="flex flex-col gap-gutter-sm mb-10 max-w-2xl">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+            Por qué el Ecosistema Zentra
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty">
+            Diseñado para negocios reales en Latinoamérica: rápido de adoptar, claro en números y conectado con tus clientes.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+
+          <!-- Pillar 1 -->
+          <article class="h-full bg-surface-lowest border border-outline-subtle rounded-2xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="w-12 h-12 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">hub</span>
+            </div>
+            <h3 class="font-headline text-title-md text-on-surface">
+              100% Independientes
+            </h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Cada vertical funciona de forma autónoma con su propia base de datos, flujos específicos y control financiero dedicado.
+            </p>
+          </article>
+
+          <!-- Pillar 2 -->
+          <article class="h-full bg-surface-lowest border border-outline-subtle rounded-2xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="w-12 h-12 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">install_mobile</span>
+            </div>
+            <h3 class="font-headline text-title-md text-on-surface">
+              Instalables en tu Celular (PWA)
+            </h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Ábrelas desde el navegador o instálalas directo en Android, iOS o computador sin depender de tiendas de aplicaciones.
+            </p>
+          </article>
+
+          <!-- Pillar 3 -->
+          <article class="h-full bg-surface-lowest border border-outline-subtle rounded-2xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="w-12 h-12 rounded-xl bg-zentra-retail-container text-zentra-retail flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">chat</span>
+            </div>
+            <h3 class="font-headline text-title-md text-on-surface">
+              Hechas para vender por WhatsApp
+            </h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Catálogos rápidos, enlaces cortos y confirmaciones automáticas conectadas directamente al canal donde ya cierras tus ventas.
+            </p>
+          </article>
+
+        </div>
+
+        <!-- Minimalist Conversion Callout -->
+        <div class="mt-12 bg-primary text-on-primary rounded-2xl p-gutter-xl md:p-card-pad flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg shadow-md">
+          <div class="flex flex-col gap-gutter-xs max-w-xl">
+            <h3 class="font-headline text-headline-md text-on-primary text-balance">
+              Empieza hoy con la vertical hecha para tu negocio
+            </h3>
+            <p class="font-body text-body-md text-on-primary/80 text-pretty">
+              Prueba nuestras apps activas en segundos y lleva el control de tus pedidos, catálogo y caja desde un solo lugar.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <a href="#apps-activas" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-lowest text-on-surface hover:bg-surface-low px-5 py-3 rounded-md font-label text-label-lg shadow-sm whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>Probar apps activas</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 6. Clean Minimal Footer -->
+    <footer class="bg-surface-lowest border-t border-outline-subtle">
+      <div class="max-w-7xl mx-auto px-page-margin py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <img src="img/icon-192.png" alt="Logo Zentra" class="w-7 h-7 rounded-sm object-cover shadow-sm">
+            <span class="font-display text-title-lg text-on-surface">Zentra</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-muted">
+            Software práctico para negocios reales
+          </p>
+        </div>
+
+        <nav aria-label="Verticales del ecosistema" class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#apps-activas" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            Zentra Studio
+          </a>
+          <a href="#apps-activas" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            Zentra
+          </a>
+          <a href="#proximos-lanzamientos" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            ZentraBarber
+          </a>
+          <a href="#proximos-lanzamientos" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            ZentraDental
+          </a>
+        </nav>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Interactive Early Access Waitlist Modal -->
+  <div id="zentra-modal" class="hidden fixed inset-0 z-50 bg-primary/40 backdrop-blur-sm flex items-center justify-center p-page-margin" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-surface-lowest border border-outline-subtle rounded-2xl p-gutter-xl max-w-md w-full shadow-xl flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <h3 id="modal-title" class="font-headline text-title-lg text-on-surface">Acceso anticipado</h3>
+        <button type="button" onclick="closeWaitlist()" aria-label="Cerrar ventana" class="w-8 h-8 rounded-md bg-surface-low text-on-surface hover:bg-outline-subtle flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <p id="modal-desc" class="font-body text-body-md text-on-surface-muted"></p>
+
+      <form id="waitlist-form" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-1.5">
+          <label for="wl-nombre" class="font-label text-label-md text-on-surface">Tu nombre o negocio</label>
+          <input type="text" id="wl-nombre" required placeholder="Ej: Barbería El Clásico" class="w-full rounded-md border-outline text-body-md text-on-surface focus:border-primary focus:ring-primary">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="wl-whatsapp" class="font-label text-label-md text-on-surface">WhatsApp</label>
+          <input type="tel" id="wl-whatsapp" required placeholder="Ej: 300 123 4567" class="w-full rounded-md border-outline text-body-md text-on-surface focus:border-primary focus:ring-primary">
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button type="button" onclick="closeWaitlist()" class="bg-surface-lowest text-on-surface border border-outline hover:bg-surface-low px-4 py-2.5 rounded-md font-label text-label-lg">
+            Cancelar
+          </button>
+          <button type="submit" class="bg-primary text-on-primary hover:bg-primary-hover px-5 py-2.5 rounded-md font-label text-label-lg shadow-sm">
+            Reservar mi cupo
+          </button>
+        </div>
+      </form>
+
+      <div id="waitlist-success" class="hidden rounded-lg bg-success-container text-on-success-container p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-lg">¡Cupo reservado!</span>
+          <span class="font-body text-body-sm">Guardamos tus datos. Te contactaremos apenas abramos las primeras pruebas privadas.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       CONFIGURACIÓN CENTRAL DE URLS DEL ECOSISTEMA ZENTRA
+       Actualiza retailBase si tu subdominio en Vercel para
+       Zentra (Bettere Life) es diferente.
+       ========================================================= */
+    const ECOSYSTEM_URLS = {
+      prod: {
+        studioBase: 'https://zentra-studio-one.vercel.app',
+        retailBase: 'https://zentra-pos.vercel.app'
+      },
+      local: {
+        studioBase: 'http://localhost:3001',
+        retailBase: 'http://localhost:3002'
+      }
+    };
+
+    const PILOT_IDS = {
+      studioBiz: 'biz_tm_disenos',
+      retailBiz: 'retail_1796412692442_n0mln'
+    };
+
+    let selectedProduct = '';
+
+    function applyEnvironmentLinks(env) {
+      const cfg = ECOSYSTEM_URLS[env] || ECOSYSTEM_URLS.prod;
+
+      // Zentra Studio
+      document.getElementById('link-studio-app').href = cfg.studioBase + '/';
+      document.getElementById('link-studio-catalog').href = cfg.studioBase + '/catalogo?biz=' + PILOT_IDS.studioBiz;
+      document.getElementById('link-studio-pitch').href = cfg.studioBase + '/pitch';
+
+      // Zentra Retail (Bettere Life)
+      document.getElementById('link-retail-bettere').href = cfg.retailBase + '/?biz=' + PILOT_IDS.retailBiz;
+      document.getElementById('link-retail-catalog').href = cfg.retailBase + '/t/' + PILOT_IDS.retailBiz;
+      document.getElementById('link-retail-new').href = cfg.retailBase + '/';
+
+      document.querySelectorAll('.env-btn').forEach(btn => {
+        const isActive = btn.dataset.env === env;
+        btn.classList.toggle('bg-primary', isActive);
+        btn.classList.toggle('text-on-primary', isActive);
+        btn.classList.toggle('text-on-surface-muted', !isActive);
+      });
+    }
+
+    document.querySelectorAll('.env-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyEnvironmentLinks(btn.dataset.env));
+    });
+
+    // Ocultar selector Local/Nube en producción
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (!isLocalHost) {
+      const sw = document.getElementById('envSwitch');
+      if (sw) sw.classList.add('hidden');
+    }
+
+    applyEnvironmentLinks('prod');
+
+    // Interactive Hero Showcase Tabs
+    function switchPreview(target) {
+      const retailPanel = document.getElementById('preview-retail');
+      const studioPanel = document.getElementById('preview-studio');
+      const tabRetail = document.getElementById('tab-retail');
+      const tabStudio = document.getElementById('tab-studio');
+
+      if (target === 'studio') {
+        retailPanel.classList.add('hidden');
+        studioPanel.classList.remove('hidden');
+        tabStudio.classList.add('bg-surface-lowest', 'text-on-surface', 'shadow-sm');
+        tabStudio.classList.remove('text-on-surface-muted');
+        tabRetail.classList.remove('bg-surface-lowest', 'text-on-surface', 'shadow-sm');
+        tabRetail.classList.add('text-on-surface-muted');
+        tabStudio.setAttribute('aria-selected', 'true');
+        tabRetail.setAttribute('aria-selected', 'false');
+      } else {
+        studioPanel.classList.add('hidden');
+        retailPanel.classList.remove('hidden');
+        tabRetail.classList.add('bg-surface-lowest', 'text-on-surface', 'shadow-sm');
+        tabRetail.classList.remove('text-on-surface-muted');
+        tabStudio.classList.remove('bg-surface-lowest', 'text-on-surface', 'shadow-sm');
+        tabStudio.classList.add('text-on-surface-muted');
+        tabRetail.setAttribute('aria-selected', 'true');
+        tabStudio.setAttribute('aria-selected', 'false');
+      }
+    }
+
+    // Waitlist Modal
+    function openWaitlist(product, desc) {
+      selectedProduct = product;
+      document.getElementById('modal-title').textContent = 'Acceso anticipado · ' + product;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('waitlist-form').reset();
+      document.getElementById('waitlist-form').classList.remove('hidden');
+      document.getElementById('waitlist-success').classList.add('hidden');
+      document.getElementById('zentra-modal').classList.remove('hidden');
+    }
+
+    function closeWaitlist() {
+      document.getElementById('zentra-modal').classList.add('hidden');
+    }
+
+    document.getElementById('zentra-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'zentra-modal') closeWaitlist();
+    });
+
+    document.getElementById('waitlist-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('wl-nombre').value.trim();
+      const whatsapp = document.getElementById('wl-whatsapp').value.trim();
+      if (!nombre || !whatsapp) return;
+
+      try {
+        const key = 'zentra_landing_waitlist';
+        const list = JSON.parse(localStorage.getItem(key) || '[]');
+        list.push({
+          producto: selectedProduct,
+          nombre,
+          whatsapp,
+          fecha: new Date().toISOString()
+        });
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (_) {}
+
+      document.getElementById('waitlist-form').classList.add('hidden');
+      document.getElementById('waitlist-success').classList.remove('hidden');
+    });
+  </script>
+
+</body>
+</html>
